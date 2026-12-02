@@ -1,34 +1,32 @@
 # Cursor plugin template
 
-Build and publish Cursor Marketplace plugins from a single repo.
+สร้างและเผยแพร่ปลั๊กอิน Marketplace จากที่ repo เพียงแห่งเดียว
 
-Two starter plugins are included:
+มีปลั๊กอินเริ่มต้นให้สองตัว:
 
-- **starter-simple**: rules and skills only
-- **starter-advanced**: rules, skills, agents, commands, hooks, MCP, and scripts
+- **starter-simple**: มีเฉพาะกฎ (rules) และทักษะ (skills)
+- **starter-advanced**: มีกฎ ทักษะ เอเจนต์ (agents) คำสั่ง (commands) ฮุก (hooks) MCP และสคริปต์ (scripts)
 
-## Getting started
+## เริ่มต้นใช้งาน
 
-[Use this template](https://github.com/cursor/plugin-template/generate) to create a new repository, then customize:
+1. `.cursor-plugin/marketplace.json`: กำหนดค่า `name`, `owner` และ `metadata` ของ marketplace
+2. `plugins/*/.cursor-plugin/plugin.json`: กำหนดค่า `name` (ตัวพิมพ์เล็กแบบ kebab-case), `displayName`, `author`, `description`, `keywords`, `license` และ `version`
+3. แทนที่กฎ ทักษะ เอเจนต์ คำสั่ง ฮุก สคริปต์ และโลโก้ตัวอย่าง (placeholder) ด้วยของจริง
 
-1. `.cursor-plugin/marketplace.json`: set marketplace `name`, `owner`, and `metadata`.
-2. `plugins/*/.cursor-plugin/plugin.json`: set `name` (lowercase kebab-case), `displayName`, `author`, `description`, `keywords`, `license`, and `version`.
-3. Replace placeholder rules, skills, agents, commands, hooks, scripts, and logos.
+หากต้องการเพิ่มปลั๊กอินอื่น ดูรายละเอียดได้ที่ `docs/add-a-plugin.md`
 
-To add more plugins, see `docs/add-a-plugin.md`.
+## ปลั๊กอินเดี่ยว กับ ปลั๊กอินหลายตัว
 
-## Single plugin vs multi-plugin
+เทมเพลตนี้ตั้งค่าเริ่มต้นเป็น **หลายปลั๊กอิน**
 
-This template defaults to **multi-plugin** (multiple plugins in one repo).
+หากต้องการ **ปลั๊กอินเดี่ยว** ให้ย้ายเนื้อหาในโฟลเดอร์ปลั๊กอินของคุณไปไว้ที่รากของที่เก็บ คงไฟล์ `.cursor-plugin/plugin.json` ไว้เพียงไฟล์เดียว และลบ `.cursor-plugin/marketplace.json` ออก
 
-For a **single plugin**, move your plugin folder contents to the repository root, keep one `.cursor-plugin/plugin.json`, and remove `.cursor-plugin/marketplace.json`.
+## รายการตรวจสอบก่อนส่ง
 
-## Submission checklist
-
-- Each plugin has a valid `.cursor-plugin/plugin.json`.
-- Plugin names are unique, lowercase, and kebab-case.
-- `.cursor-plugin/marketplace.json` entries map to real plugin folders.
-- All frontmatter metadata is present in rule, skill, agent, and command files.
-- Logos are committed and referenced with relative paths.
-- `node scripts/validate-template.mjs` passes.
-- Repository link is ready for submission to the Cursor team (Slack or `kniparko@anysphere.com`).
+- ปลั๊กอินแต่ละตัวมีไฟล์ `.cursor-plugin/plugin.json` ที่ถูกต้อง
+- ชื่อปลั๊กอินไม่ซ้ำกัน เป็นตัวพิมพ์เล็ก และใช้รูปแบบ kebab-case
+- รายการใน `.cursor-plugin/marketplace.json` ชี้ไปยังโฟลเดอร์ปลั๊กอินที่มีอยู่จริง
+- มีข้อมูลเมทาดาทา frontmatter ครบในไฟล์กฎ ทักษะ เอเจนต์ และคำสั่ง
+- โลโก้ถูกคอมมิตและอ้างอิงด้วยพาธแบบสัมพัทธ์ (relative path)
+- คำสั่ง `node scripts/validate-template.mjs` ผ่านการตรวจสอบ
+- มีลิงก์ที่เก็บพร้อมสำหรับส่งให้ทีม Cursor (ทาง Slack หรือ `kniparko@anysphere.com`)
