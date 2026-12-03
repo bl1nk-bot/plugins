@@ -1,1 +1,16 @@
 {
+  "name": "",
+  "version": "0.1.0",
+  "description": "",
+  "author": {
+    "name": "Dollawatt Chidjai",
+    "url": "https://github.com/bl1nk-bot/plugins,
+  "homepage": "https://github.com/bl1nk-bot/plugins",
+  "repository": "https://github.com/bl1nk-bot/plugins",
+  "license": "MIT",
+  "keywords": [
+    "productivity",
+    "communication",
+    "writing"
+  ]
+}
