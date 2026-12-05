@@ -1,0 +1,20 @@
+{
+  "interface": {
+    "displayName": "bl1nk plugins"
+  },
+  "name": "bl1nk-agent-plugins",
+  "plugins": [
+    {
+      "category": "Vibecoding Tools",
+      "name": "bl1nk-agent-plugins",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/codex/bl1nk-agent-plugins",
+        "source": "local"
+      }
+    }
+  ]
+}
