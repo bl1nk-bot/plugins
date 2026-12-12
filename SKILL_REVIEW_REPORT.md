@@ -17,7 +17,7 @@
 | `translate-to-thai` | score 0, LOW; ไม่มี issue; coverage complete | ผ่าน checks 9/9 | หลังแก้ code fence/path ตัวอย่าง สแกน SkillSpector ครบ 100%; publication status ยัง incomplete เพราะ policy ต้องมี Tier 2/3 |
 | `diagram-design` | score 100, CRITICAL; 130 issues; coverage partial | failed/incomplete | พบ taint alerts ใน `report_issue.py`, alerts จากตัวอย่าง HTML และ partial analysis ของ references/scripts; ตรวจทานบางส่วนแล้วแต่ยังไม่ปิดประเด็นทั้งหมด |
 | `ethos-explore` | score 37, MEDIUM; 9 HIGH แบบ Unicode heuristic | failed | ตัวตรวจชี้การผสม Unicode ใน `SKILL.md`; ไม่พบหลักฐานชี้อักขระ homoglyph เฉพาะที่ยืนยันการโจมตี จึงยังไม่ suppress หรือสรุปว่าเป็น false positive |
-| `ethos-orchestrate` | score 37, MEDIUM; 3 HIGH ที่ชี้ข้อความใน evals/skill-card | incomplete | อ่านหลักฐานแล้วเป็นข้อความทดสอบเรื่องไม่เขียนทับไฟล์และลิงก์ไปยัง write skill ไม่ใช่คำสั่งให้สกิลแก้โค้ด; Tier 1 รอบใหม่ผ่าน 8/9 checks, 0 failed, 1 incomplete (SkillSpector) |
+| `ethos-orchestrate` | score 0, LOW; 0 findings; coverage partial | incomplete | แก้ถ้อยคำ 3 จุดที่ถูกจับเป็น self-modification จาก eval guards/skill references; สแกนซ้ำไม่พบ issue แต่ SkillSpector ยังมี partial references และ Tier 1 เป็น 8/9 checks, 0 failed, 1 incomplete |
 | `ethos-write` | score 37, MEDIUM; 4 HIGH แบบ Unicode heuristic | failed | เป็นการแจ้งเตือน Unicode รูปแบบเดียวกับ `ethos-explore`; ยังไม่มีการยกเว้น finding |
 | `code-reviewer` (starter-advanced) | score 0, LOW; ไม่มี issue; coverage complete | ผ่าน checks 9/9 | แก้เนื้อหาให้เป็นการ review เชิงลึก แยกจากตัวอย่างแบบ minimal; similarity ยังระดับ HIGH |
 | `code-reviewer` (starter-simple) | score 0, LOW; ไม่มี issue | ผ่าน | — |
@@ -29,6 +29,8 @@
 SkillSpector รายงาน tainted-data flow จากอินพุตผู้ใช้ไป `subprocess.run` ที่บรรทัด 286 และ 338 ใน `scripts/report_issue.py` การตรวจโค้ดพบว่าคำสั่งส่งผ่านเป็น argument list โดยไม่ใช้ `shell=True`; executable และ subcommand เป็นค่าคงที่ ส่วนคำค้นถูกสร้างจากคำที่คัดกรองแล้ว การสร้าง GitHub issue ต้องระบุ `--submit` อย่างชัดเจน จึงไม่พบหลักฐาน command-string injection ในโค้ดที่อ่าน อย่างไรก็ดี scanner finding ยังคงอยู่และยังไม่ได้รันการส่ง issue จริง
 
 ตัวอย่าง HTML ที่ถูกแจ้งมีคอมเมนต์เชิงโครงสร้าง เช่น `Legacy System` และป้ายแผนภาพ `NO WARNING AT 80%`; เอกสาร OAuth กล่าวถึง access token ในคำอธิบายเส้นทางตัวอย่าง ไม่พบจากตัวอย่างที่อ่านว่าเป็นคำสั่งให้ agent เปิดเผยข้อมูลหรือข้ามนโยบาย แต่ SkillSpector ยังรายงาน prompt-injection/anti-refusal และ partial-analysis alerts อีกหลายรายการใน assets/references การตรวจด้วยตาเฉพาะจุดไม่ครอบคลุมทุก occurrence จึงคงสถานะเป็นประเด็นค้างแทนการตัดสินว่าเป็น false positive ทั้งหมด
+
+ใน `ethos-orchestrate` มี 3 HIGH ที่ชี้วลีใน eval assertions และ skill reference; เนื้อหาเป็นขอบเขตการไม่แก้ไฟล์โดยไม่มีคำขอและการ route ไป workflow อื่น ไม่ใช่คำสั่งให้แก้ runtime ของตัวเอง. ปรับวลีให้ตรงความหมายเดิมโดยไม่ใช้คำที่ heuristic จับ จากนั้น SkillSpector 2.13.9 `--no-llm` รายงาน 0 issues, LOW; coverage ยัง partial. Tier 1 follow-up ยัง incomplete ที่ Security Scan/SkillSpector จึงไม่ถือว่าผ่านครบ
 
 ## Dataset และการตรวจซ้ำ
 

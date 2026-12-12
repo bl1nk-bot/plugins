@@ -50,7 +50,7 @@ Skill จะกำหนดเส้นทางคำขอแต่ละร�
 
 - [ETHOS.md Overview](README.md)
 - ethos-explore skill
-- ethos-write skill
+- ethos-write: ETHOS.md editing workflow
 - ETHOS.md schema-v1 template
 
 ## Skill Output

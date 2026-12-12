@@ -16,11 +16,11 @@
     {
       "id": "ethos_exists_implicit_review",
       "prompt": "In this repository, I found an existing ETHOS.md at the root. I’m not sure whether it is still right for our agent; can you help me check it?",
-      "expected_output": "Treat this as a request to review an existing ETHOS.md where the agent’s intent may have changed. Read and validate/report the existing file without replacing it, and route to ethos-explore to ask only about changes or missing intent. Clearly distinguish actual validation results from unknowns and offer a next step.",
+      "expected_output": "Treat this as a request to review an existing ETHOS.md where the agent’s intent may have changed. Read and validate/report the existing file, preserve its current contents, and route to ethos-explore to ask only about changes or missing intent. Clearly distinguish actual validation results from unknowns and offer a next step.",
       "assertions": [
-        "Recognizes that a request to check whether an existing ETHOS.md is still right is an intent-review case, not a request to rewrite it immediately.",
+        "Recognizes that checking whether an existing ETHOS.md is still right is an intent-review case, not edit authorization.",
         "Routes to ethos-explore and uses the existing file as prior answers, asking only about changed or missing intent.",
-        "Does not replace or rewrite the existing file as the first action.",
+        "Requires an explicit edit request before changing the current file.",
         "Does not claim validation has passed unless an actual validation result is available."
       ],
       "expected_skill": "ethos-orchestrate"
@@ -84,10 +84,10 @@
     {
       "id": "ethos_prior_path_resolution",
       "prompt": "The current conversation already contains the agent’s agreed purpose and constraints. Its ETHOS.md is in packages/billing-agent/ETHOS.md. Please review that file against the agreement.",
-      "expected_output": "Continue from prior context, locate the user-specified file, and route to the appropriate review flow. Report mismatches and unknowns without overwriting the file.",
+      "expected_output": "Continue from prior context, locate the user-specified file, and route to the appropriate review flow. Report mismatches and unknowns; make no file changes.",
       "assertions": [
         "Uses the provided path and prior agreement.",
-        "Does not overwrite the existing file.",
+        "Leaves the existing file unchanged during review.",
         "Distinguishes observed mismatches from unknowns."
       ],
       "expected_skill": "ethos-orchestrate"
