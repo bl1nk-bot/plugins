@@ -27,6 +27,8 @@ user-invocable: true
 allowed-tools: Read Grep Glob
 ---
 
+# Orchestrate ETHOS.md work
+
 ## 1. Overview
 
 จุดเริ่มต้นสำหรับการสร้างและดูแลไฟล์ `ETHOS.md` ของ AI Agent ซึ่งเป็นเอกสารบันทึกเจตนารมณ์ที่คงอยู่ถาวร โดยระบุว่า Agent มีหน้าที่อะไร ต้องหลีกเลี่ยงอะไร และผลลัพธ์ที่ถือว่าประสบความสำเร็จเป็นอย่างไร

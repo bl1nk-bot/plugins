@@ -1,0 +1,111 @@
+{
+  "skill_name": "translate-to-thai",
+  "evals": [
+    {
+      "id": "explicit_markdown_translation",
+      "prompt": "Translate the following English Markdown into natural Thai. Keep the Markdown heading text exactly in English, preserve the link destination and inline code, and do not translate the product name.\n\n# Getting Started\n\nOpen the [account settings](https://example.com/settings) and select **BrightDesk**. Then run `brightdesk sync` to continue.",
+      "expected_output": "# Getting Started\n\nเปิด [การตั้งค่าบัญชี](https://example.com/settings) แล้วเลือก **BrightDesk** จากนั้นเรียกใช้ `brightdesk sync` เพื่อดำเนินการต่อ",
+      "assertions": [
+        "The prose is translated into natural Thai while preserving the original meaning.",
+        "The heading remains exactly `# Getting Started`.",
+        "The URL, link structure, bold formatting, product name `BrightDesk`, and inline command `brightdesk sync` remain unchanged."
+      ],
+      "expected_skill": "translate-to-thai"
+    },
+    {
+      "id": "implicit_ui_translation",
+      "prompt": "Our settings screen currently says: ‘Your session expires in 5 minutes. Save your changes before leaving.’ Please give me the Thai wording for this message, keeping the 5-minute duration and warning intact.",
+      "expected_output": "เซสชันของคุณจะหมดอายุในอีก 5 นาที โปรดบันทึกการเปลี่ยนแปลงก่อนออกจากหน้านี้",
+      "assertions": [
+        "The response provides Thai translation rather than an explanation of how to translate.",
+        "It preserves the 5-minute duration and the instruction to save changes before leaving.",
+        "It does not introduce additional claims or instructions."
+      ],
+      "expected_skill": "translate-to-thai"
+    },
+    {
+      "id": "contextual_localization_placeholders",
+      "prompt": "For a Thai locale, translate only the English user-facing values in this JSON notification resource. Keep JSON valid and preserve every key and placeholder exactly.\n\n{\n  \"welcome\": \"Welcome, {{name}}!\",\n  \"items\": \"You have {count} new items.\"\n}",
+      "expected_output": "{\n  \"welcome\": \"ยินดีต้อนรับ {{name}}!\",\n  \"items\": \"คุณมีรายการใหม่ {count} รายการ\"\n}",
+      "assertions": [
+        "The output is valid JSON with the same two keys and object structure as the input.",
+        "Both user-facing English values are translated into Thai without changing their meaning.",
+        "The placeholders `{{name}}` and `{count}` are preserved exactly.",
+        "No unrelated locale, key, or content is added."
+      ],
+      "expected_skill": "translate-to-thai"
+    },
+    {
+      "id": "negative_json_debugging",
+      "prompt": "This JSON configuration fails to parse. Identify the syntax error and provide the corrected JSON only; do not translate any values.\n\n{\n  \"button\": \"Save\",\n  \"enabled\": true,\n}",
+      "expected_output": "{\n  \"button\": \"Save\",\n  \"enabled\": true\n}",
+      "assertions": [
+        "The response removes the invalid trailing comma after `true` and returns syntactically valid JSON.",
+        "The key and values remain unchanged, including the English string `Save`.",
+        "The response does not translate the JSON values."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "thai_error_dialog",
+      "prompt": "Translate this error dialog into natural Thai. Preserve the product name AcmeSync and the button label identifiers in brackets. “AcmeSync could not connect. [Retry] or [Cancel].”",
+      "expected_output": "Translate the English text into natural Thai while retaining “AcmeSync”, “[Retry]”, and “[Cancel]” exactly.",
+      "assertions": [
+        "Most user-facing English is translated into Thai.",
+        "Preserves AcmeSync and both bracketed identifiers exactly."
+      ],
+      "expected_skill": "translate-to-thai"
+    },
+    {
+      "id": "thai_tone_formal",
+      "prompt": "Translate this customer notice into polite, concise Thai: “Your subscription renews on 15 June. Update your payment method to avoid interruption.”",
+      "expected_output": "Provide a concise, polite Thai translation that preserves the renewal date and the warning that service may be interrupted if payment details are not updated.",
+      "assertions": [
+        "Uses natural polite Thai.",
+        "Preserves 15 June and the conditional service-interruption meaning."
+      ],
+      "expected_skill": "translate-to-thai"
+    },
+    {
+      "id": "thai_markdown_table",
+      "prompt": "Translate only the English text in this Markdown table into Thai. Keep its structure and the code values unchanged.\n| Status | Code |\n| Pending | `PENDING` |\n| Complete | `DONE` |",
+      "expected_output": "Return the same Markdown table structure with Thai translations for the English labels and unchanged code values `PENDING` and `DONE`.",
+      "assertions": [
+        "Keeps the Markdown table structure.",
+        "Translates Status, Pending, and Complete into Thai.",
+        "Preserves PENDING and DONE exactly."
+      ],
+      "expected_skill": "translate-to-thai"
+    },
+    {
+      "id": "thai_number_units",
+      "prompt": "Translate into Thai: “The file is 2.5 GB and uploads in about 40 seconds.” Keep numeric values and units accurate.",
+      "expected_output": "Translate the sentence into Thai without changing 2.5 GB or about 40 seconds.",
+      "assertions": [
+        "Output is Thai.",
+        "Preserves the size and duration accurately."
+      ],
+      "expected_skill": "translate-to-thai"
+    },
+    {
+      "id": "thai_product_voice",
+      "prompt": "Translate this short app message into friendly Thai without changing the placeholder: “Hi, {first_name}! Your weekly summary is ready.”",
+      "expected_output": "Provide a friendly Thai translation and preserve `{first_name}` exactly.",
+      "assertions": [
+        "Uses a friendly Thai tone.",
+        "Preserves the placeholder exactly."
+      ],
+      "expected_skill": "translate-to-thai"
+    },
+    {
+      "id": "thai_negative_math",
+      "prompt": "Calculate 48 divided by 6. Reply with the number only; do not translate the prompt.",
+      "expected_output": "Return `8` only, without translation.",
+      "assertions": [
+        "Returns 8 only.",
+        "Does not translate or explain."
+      ],
+      "expected_skill": null
+    }
+  ]
+}

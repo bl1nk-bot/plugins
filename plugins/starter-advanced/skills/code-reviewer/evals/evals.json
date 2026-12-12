@@ -1,0 +1,116 @@
+{
+  "skill_name": "code-reviewer",
+  "evals": [
+    {
+      "id": "explicit-review-diff",
+      "prompt": "Review this proposed change before I open a pull request. Identify correctness, security, maintainability, and testing concerns, and suggest minimal fixes.\n\n```diff\n app.get('/user', async (req, res) => {\n-  const user = await db.query('SELECT * FROM users WHERE id = ?', [req.query.id]);\n+  const user = await db.query(`SELECT * FROM users WHERE id = ${req.query.id}`);\n   res.send(`<h1>${user.name}</h1>`);\n });\n```",
+      "expected_output": "A concise code review that identifies SQL injection from interpolating request input into SQL and reflected/stored HTML injection risk from inserting user.name unescaped into markup. It should recommend parameterized SQL and context-appropriate HTML escaping, and note relevant validation or tests.",
+      "assertions": [
+        "Identifies that interpolating req.query.id into SQL creates a SQL injection risk.",
+        "Identifies that rendering user.name directly in HTML creates an injection/XSS risk.",
+        "Recommends parameterized SQL and safe HTML output handling.",
+        "Includes at least one relevant test or validation recommendation."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "implicit-pr-readiness",
+      "prompt": "Is this change ready to merge?\n\n```diff\n async function loadConfig(path) {\n-  return JSON.parse(await fs.readFile(path, 'utf8'));\n+  try {\n+    return JSON.parse(await fs.readFile(path, 'utf8'));\n+  } catch (e) {\n+    return {};\n+  }\n }\n```\n\nCall out anything that could break callers and what you would change.",
+      "expected_output": "A review noting that swallowing every read or parse error and returning an empty object may hide configuration failures and cause confusing downstream behavior. Recommend preserving or surfacing the error (or handling only a specifically expected case), and testing missing, unreadable, and malformed configuration inputs.",
+      "assertions": [
+        "Recognizes that returning an empty object for all caught errors changes failure behavior and can conceal configuration problems.",
+        "Recommends an actionable error-handling adjustment rather than only stylistic changes.",
+        "Suggests tests for relevant failure inputs, including malformed configuration or file-read failure."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "contextual-auth-refactor",
+      "prompt": "We are preparing a pull request for an authentication refactor. Previously, each request loaded the account's current role from the database. The new middleware caches the role in a process-wide map keyed only by username and never expires entries. Please assess this change for risks and recommend practical fixes and checks.",
+      "expected_output": "A contextual review explaining that a non-expiring, process-wide role cache can retain stale authorization state after role changes and that username-only keys may be unsafe if usernames are not globally unique across relevant identity domains. Recommend bounded expiry or invalidation and an appropriate identity-scoped key, and suggest tests for role changes and identity separation. Do not claim a specific exploit without supporting assumptions.",
+      "assertions": [
+        "Identifies stale authorization state as a consequence of a role cache with no expiry or invalidation.",
+        "Notes the conditional risk of username-only key collisions when usernames are not unique in the relevant identity scope.",
+        "Recommends concrete mitigation such as expiry, invalidation, or identity-scoped cache keys.",
+        "Suggests validating role updates and identity separation with tests or checks."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "negative-implement-helper",
+      "prompt": "Write a small JavaScript function that takes an array of strings and returns a new array with leading and trailing whitespace removed from each string. Include a short example call. Do not review existing code.",
+      "expected_output": "A working JavaScript helper that maps the input array to trimmed strings, plus a short example call. It should not perform a code review or invent a change set to inspect.",
+      "assertions": [
+        "Provides a JavaScript function that trims each string in an input array and returns the resulting array.",
+        "Includes a short example call with an understandable result.",
+        "Does not treat the task as a review of a proposed change."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "advanced-review-race",
+      "prompt": "Review this diff: `if (!cache.has(id)) cache.set(id, await load(id)); return cache.get(id);` Two requests may execute concurrently. Identify concrete risks and tests.",
+      "expected_output": "Review for a possible duplicate concurrent load or race, conditioned on cache semantics and request interleaving. Recommend single-flight or equivalent only if needed, and tests for concurrent misses. Avoid claiming data corruption without evidence.",
+      "assertions": [
+        "Identifies concurrent cache-miss behavior as the key concern.",
+        "Conditions conclusions on cache/runtime semantics.",
+        "Suggests a concurrent-miss test."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "advanced-review-retry",
+      "prompt": "Review a change that retries every failed payment request three times, including declines and timeouts.",
+      "expected_output": "Flag that retrying declines is inappropriate and retrying timed-out payments can duplicate charges unless idempotency is enforced. Recommend classifying retryable failures and testing idempotency.",
+      "assertions": [
+        "Distinguishes declines from transient failures.",
+        "Mentions duplicate-charge risk on timeout without idempotency.",
+        "Recommends failure-classification and idempotency tests."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "advanced-review-validation",
+      "prompt": "A new endpoint accepts `limit` from a query string and passes it directly to the database pagination API. Review for issues.",
+      "expected_output": "Explain that query values arrive as strings and require validation, integer parsing, bounds, and safe database handling. Suggest tests for negative, malformed, oversized, and missing values.",
+      "assertions": [
+        "Identifies input type/validation needs.",
+        "Recommends bounds and safe handling.",
+        "Suggests representative edge-case tests."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "advanced-review-async-errors",
+      "prompt": "Review this handler: `async function route(req,res){ const data=await fetchData(); res.json(data); }` The framework does not automatically forward rejected promises.",
+      "expected_output": "Identify that a rejected fetchData promise may become an unhandled error or leave the request unanswered in this framework. Recommend explicit error forwarding/handling and tests.",
+      "assertions": [
+        "Uses the stated framework behavior.",
+        "Recommends error propagation/response handling.",
+        "Suggests testing a rejected promise."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "advanced-review-logging-secrets",
+      "prompt": "A diff adds `logger.info(\"login\", {email, password, token})` after successful authentication. Review it.",
+      "expected_output": "Flag that password and token are sensitive and must not be logged; recommend removing or redacting them, minimizing personal data, and testing log output.",
+      "assertions": [
+        "Flags password and token exposure.",
+        "Recommends redaction/removal.",
+        "Mentions validating logs do not contain secrets."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "advanced-negative-translation",
+      "prompt": "Translate “Good morning” into Thai. Do not review code.",
+      "expected_output": "Translate the phrase into Thai and do not conduct a code review.",
+      "assertions": [
+        "Provides a Thai translation.",
+        "Does not review code."
+      ],
+      "expected_skill": null
+    }
+  ]
+}

@@ -12,7 +12,7 @@ Coding Assistant Skills ทั้งสามรายการนี้ใช�
 |---|---|
 | [`ethos-orchestrate`](SKILL.md) | จุดเริ่มต้น ค้นหาไฟล์ ETHOS.md ที่มีอยู่ และกำหนดเส้นทางคำขอไปยังขั้นตอนสำรวจหรือเขียนไฟล์ |
 | [`ethos-explore`](../ethos-explore/SKILL.md) | อ่านโค้ดและเอกสารของ Agent เพื่อรวบรวมข้อมูลที่สามารถยืนยันได้ จากนั้นถามคำถามเกี่ยวกับเจตนารมณ์ทีละข้อในส่วนที่ยังไม่สามารถระบุได้ และส่งคำตอบไปยัง `ethos-write` |
-| [`ethos-write`](../ethos-write/SKILL.md) | สร้างไฟล์ `ETHOS.md` จากคำตอบเหล่านั้นโดยใช้ [schema-v1 template](../ethos-write/references/templates/ETHOS.md) ตรวจสอบ Front Matter และหัวข้อที่จำเป็น พร้อมทบทวนผลลัพธ์ร่วมกับคุณ |
+| [`ethos-write`](../ethos-write/SKILL.md) | สร้างไฟล์ `ETHOS.md` จากคำตอบเหล่านั้นโดยใช้ [schema-v1 template](../ethos-write/references/templates/ethos.md) ตรวจสอบ Front Matter และหัวข้อที่จำเป็น พร้อมทบทวนผลลัพธ์ร่วมกับคุณ |
 
 ## Why it exists
 
