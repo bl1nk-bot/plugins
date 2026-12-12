@@ -1,0 +1,118 @@
+{
+  "skill_name": "diagram-design",
+  "evals": [
+    {
+      "id": "diagram_explicit_architecture",
+      "prompt": "Create a diagram for this web service architecture: a browser sends HTTPS requests to a public API gateway; the gateway calls an order service; the order service reads and writes a PostgreSQL database. Show the public-to-private boundary and the direction of the main request flow. Deliver a self-contained HTML file.",
+      "expected_output": "A self-contained HTML architecture diagram showing the browser, API gateway, order service, and PostgreSQL database; a clearly labeled public/private boundary; and a legible, directional request path. The diagram uses a consistent left-to-right or top-to-bottom flow and distinguishes only a small number of focal elements.",
+      "assertions": [
+        "The output is a self-contained HTML diagram artifact.",
+        "All four named components appear and are connected in the stated request order.",
+        "The public/private boundary is visibly represented and labeled.",
+        "The connectors communicate direction and do not imply unprovided components or relationships."
+      ],
+      "expected_skill": "diagram-design"
+    },
+    {
+      "id": "diagram_implicit_lifecycle",
+      "prompt": "Help our operations team explain what happens to a payment request: it is submitted, validated, authorized, then either settled or declined. A request can also wait and be retried after a temporary processor timeout, and a customer may cancel before settlement. Make the sequence and distinct end states easy to understand at a glance; keep it suitable for an internal wiki.",
+      "expected_output": "A concise lifecycle-state diagram that makes the main payment phases, timeout wait/retry path, cancellation, and distinct settled and declined outcomes visible together in a static view. Use a wiki-appropriate diagram format and avoid adding unsupported states or implementation details.",
+      "assertions": [
+        "The selected visual form represents states and transitions rather than an unstructured list of steps.",
+        "The main phases are shown in order: submitted, validated, authorized, and settlement/decline outcome.",
+        "The temporary-timeout wait and retry path is distinct from the main phase progression and shows where retry rejoins.",
+        "Cancellation, settlement, and decline are distinguishable outcomes; color alone is not the only distinction.",
+        "The diagram can be understood from its static presentation without relying on animation."
+      ],
+      "expected_skill": "diagram-design"
+    },
+    {
+      "id": "diagram_contextual_queue_bottleneck",
+      "prompt": "We are documenting a review process for a team. Three independent intake channels—support tickets, partner requests, and internal escalations—feed one reviewer who can complete at most 8 reviews per day. When the queue is full, new items are deferred rather than silently lost. Propose and create the most informative visual explanation for onboarding, including what should be labeled and what information should remain explicit.",
+      "expected_output": "A compact queue/bottleneck diagram, preferably a data-flow layout, showing the three distinct sources fanning into a visible shared queue and one capacity-limited reviewer. It labels capacity as 8 reviews/day, makes queue occupancy or slots legible without inventing a queue size, and shows admitted versus deferred outcomes explicitly.",
+      "assertions": [
+        "The visual selection communicates fan-in to a single constrained reviewer rather than depicting three independent pipelines.",
+        "The stated capacity is labeled with its unit as 8 reviews per day.",
+        "Support tickets, partner requests, and internal escalations are represented as distinct sources or clearly named cohorts.",
+        "The deferred outcome is shown explicitly and is not conflated with rejection or loss.",
+        "The diagram does not fabricate a queue-slot count or other operational facts absent from the prompt."
+      ],
+      "expected_skill": "diagram-design"
+    },
+    {
+      "id": "diagram_negative_feature_comparison",
+      "prompt": "Compare Plan A and Plan B in a compact three-column table: feature, Plan A, and Plan B. Plan A costs $12/month and includes 100 GB storage; Plan B costs $18/month and includes 250 GB storage. State which plan has the lower monthly price and which has more storage. Do not create a diagram.",
+      "expected_output": "A compact comparison table with the two plans' monthly prices and storage amounts, followed by the correct conclusions: Plan A is cheaper, and Plan B includes more storage. No diagram is needed.",
+      "assertions": [
+        "The answer uses a table or concise text rather than creating a diagram.",
+        "The comparison preserves the supplied prices and storage amounts accurately.",
+        "It correctly identifies Plan A as lower-priced and Plan B as having more storage."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "diagram_sequence_api",
+      "prompt": "Create a sequence diagram for a checkout: Browser sends POST /orders to API; API requests authorization from Payment Service; Payment Service calls the Bank; the Bank returns approved or declined; API returns the result to Browser.",
+      "expected_output": "Produce a readable sequence diagram with Browser, API, Payment Service, and Bank, ordered request/response messages, and distinct approved/declined outcomes.",
+      "assertions": [
+        "Includes all four participants.",
+        "Shows the authorization request and bank response in order.",
+        "Shows both approved and declined result paths."
+      ],
+      "expected_skill": "diagram-design"
+    },
+    {
+      "id": "diagram_data_model",
+      "prompt": "Draw an ER diagram for a library with Member, Loan, and Book. A member can have many loans; each loan refers to exactly one book; a book can appear in many loans over time.",
+      "expected_output": "Create an ER diagram showing Member-to-Loan one-to-many and Book-to-Loan one-to-many relationships, with cardinality labels and a concise layout.",
+      "assertions": [
+        "Includes Member, Loan, and Book entities.",
+        "Shows the stated cardinalities.",
+        "Does not imply a loan refers to multiple books."
+      ],
+      "expected_skill": "diagram-design"
+    },
+    {
+      "id": "diagram_decision_flow",
+      "prompt": "Visualize this release decision: run tests; if tests fail, fix and rerun; if they pass, deploy to staging; if staging smoke tests fail, roll back; otherwise release to production.",
+      "expected_output": "Create a flowchart that represents the test loop, staging deployment, rollback path, and production release path with labeled decisions.",
+      "assertions": [
+        "Shows test failure returning to fix-and-rerun.",
+        "Shows staging smoke-test failure leading to rollback.",
+        "Shows only the passing staging path reaching production."
+      ],
+      "expected_skill": "diagram-design"
+    },
+    {
+      "id": "diagram_network_boundary",
+      "prompt": "Create a network diagram with an internet-facing load balancer, a private application subnet, and a private database subnet. Only the application service may connect to the database.",
+      "expected_output": "Draw the public/private boundary and show traffic from the internet-facing load balancer to the application and from the application to the database. Do not show direct internet-to-database access.",
+      "assertions": [
+        "Distinguishes public entry from private subnets.",
+        "Shows load balancer to application traffic.",
+        "Shows application-only access to database."
+      ],
+      "expected_skill": "diagram-design"
+    },
+    {
+      "id": "diagram_timeline",
+      "prompt": "Create a simple project timeline with discovery in weeks 1–2, prototype in weeks 3–4, user testing in week 5, and launch in week 6.",
+      "expected_output": "Produce a timeline with four ordered phases and the specified week ranges.",
+      "assertions": [
+        "Contains all four phases.",
+        "Preserves the requested week ranges and order."
+      ],
+      "expected_skill": "diagram-design"
+    },
+    {
+      "id": "diagram_negative_definition",
+      "prompt": "Explain the difference between a histogram and a bar chart in two short sentences. Do not create a diagram.",
+      "expected_output": "Explain the distinction in two short sentences without generating diagram code or an image.",
+      "assertions": [
+        "Uses two short sentences.",
+        "Does not create a diagram."
+      ],
+      "expected_skill": null
+    }
+  ]
+}
