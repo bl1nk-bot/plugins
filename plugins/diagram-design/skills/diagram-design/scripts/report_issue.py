@@ -28,6 +28,7 @@ import platform
 import re
 import shutil
 import subprocess
+import tempfile
 import sys
 from collections import Counter
 from pathlib import Path
@@ -272,7 +273,7 @@ def gh_ready() -> str | None:
     """None when gh is installed and logged in, else the reason it can't be used."""
     if not shutil.which("gh"):
         return "gh is not installed"
-    result = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True)
+    result = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True, shell=False)
     if result.returncode != 0:
         return "gh is not logged in"
     return None
@@ -286,11 +287,11 @@ def find_duplicates(title: str) -> list | None:
     result = subprocess.run(
         [
             "gh", "issue", "list", "--repo", REPO, "--state", "open",
-            "--search", " OR ".join(words) + " in:title",
-            "--json", "number,title,url", "--limit", "30",
+            "--json", "number,title,url", "--limit", "100",
         ],
         capture_output=True,
         text=True,
+        shell=False,
     )
     if result.returncode != 0:
         return None
@@ -332,10 +333,34 @@ def submit(draft: dict) -> int:
         print(f"Not filed: {reason}. Open this prefilled link to file it:")
         print(prefill_url(draft))
         return 2
-    argv = ["gh", "issue", "create", "--repo", REPO, "--title", draft["title"], "--body", draft["body"]]
-    for label in draft["labels"]:
-        argv += ["--label", label]
-    result = subprocess.run(argv, capture_output=True, text=True)
+    if draft.get("labels") != KINDS.get(draft.get("kind"), {}).get("labels"):
+        print("Not filed: unexpected issue labels; refusing to run gh.")
+        return 2
+    payload = {
+        "title": draft["title"],
+        "body": draft["body"],
+        "labels": draft["labels"],
+    }
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", suffix=".json"
+        ) as payload_file:
+            json.dump(payload, payload_file)
+            payload_file.flush()
+            result = subprocess.run(
+                [
+                    "gh", "api", f"repos/{REPO}/issues", "--method", "POST",
+                    "--input", payload_file.name, "--jq", ".html_url",
+                ],
+                capture_output=True,
+                text=True,
+                shell=False,
+            )
+    except OSError as exc:
+        print(f"Not filed: could not prepare the issue request: {exc}")
+        print("Open this prefilled link to file it:")
+        print(prefill_url(draft))
+        return 1
     if result.returncode != 0:
         print(f"Not filed: gh issue create failed: {scrub(result.stderr.strip())[0]}")
         print("Open this prefilled link to file it:")

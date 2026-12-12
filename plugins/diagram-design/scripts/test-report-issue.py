@@ -20,8 +20,38 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT_ISSUE = ROOT / "skills/diagram-design/scripts/report_issue.py"
-TEMPLATES = ROOT / ".github/ISSUE_TEMPLATE"
 REPO = "cathrynlavery/diagram-design"
+FORM_CONTRACTS = {
+    "bug_report.yml": {
+        "title": "[Bug]: ",
+        "labels": ["bug"],
+        "fields": {
+            "area": {"label": "Area", "options": [
+                "A diagram example", "Style guide / skin / linter", "draw.io import",
+                "Mermaid import", "Excalidraw import", "PlantUML import",
+                "Export (SVG / PNG)", "Documentation", "CI / tooling", "Other",
+            ]},
+            "description": {"label": "What happened?", "options": []},
+            "repro": {"label": "Steps to reproduce", "options": []},
+            "environment": {"label": "Environment", "options": []},
+            "logs": {"label": "Relevant output", "options": []},
+        },
+    },
+    "feature_request.yml": {
+        "title": "[Feature]: ",
+        "labels": ["enhancement"],
+        "fields": {
+            "problem": {"label": "What are you trying to show?", "options": []},
+            "proposal": {"label": "Proposed solution", "options": []},
+            "scope": {"label": "Scope", "options": [
+                "New diagram type (reference + 3 examples + gallery)",
+                "New or changed primitive", "Import grammar support",
+                "Tooling / scripts / CI", "Documentation only",
+                "Not sure yet — help me scope it",
+            ]},
+        },
+    },
+}
 
 HOME = "/Users/alice"
 EMAIL = "alice.smith@example.com"
@@ -49,39 +79,14 @@ def load_module():
 
 
 def template_fields(name: str) -> dict:
-    """Map each field id in an issue form to its label and dropdown options."""
-    fields: dict = {}
-    current = None
-    in_options = False
-    for line in (TEMPLATES / name).read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        match = re.match(r"id:\s*(\S+)", stripped)
-        if match:
-            current = match.group(1)
-            fields[current] = {"label": None, "options": []}
-            in_options = False
-            continue
-        if current is None:
-            continue
-        match = re.match(r"label:\s*(.+)", stripped)
-        if match and fields[current]["label"] is None:
-            fields[current]["label"] = match.group(1).strip().strip('"')
-            continue
-        if stripped == "options:":
-            in_options = True
-            continue
-        if in_options and stripped.startswith("- ") and "label:" not in stripped:
-            fields[current]["options"].append(stripped[2:].strip().strip('"'))
-        elif in_options and not stripped.startswith("- "):
-            in_options = False
-    return fields
+    """Return the versioned form contract; the upstream repository is not bundled."""
+    return FORM_CONTRACTS[name]["fields"]
 
 
 def template_meta(name: str) -> tuple:
-    text = (TEMPLATES / name).read_text(encoding="utf-8")
-    title = re.search(r'^title:\s*"(.*)"', text, re.MULTILINE).group(1)
-    labels = re.findall(r'"([^"]+)"', re.search(r"^labels:\s*\[(.*)\]", text, re.MULTILINE).group(1))
-    return title, labels
+    """Return expected title prefix and labels without requiring upstream form files."""
+    contract = FORM_CONTRACTS[name]
+    return contract["title"], contract["labels"]
 
 
 class FakeGh:
@@ -92,20 +97,23 @@ class FakeGh:
         self.auth_ok = auth_ok
         self.issues = issues or []
         self.create_rc = create_rc
+        self.payloads: list = []
 
     def __call__(self, argv, **kwargs):
-        self.calls.append(list(argv))
+        self.calls.append((list(argv), kwargs))
         if argv[:3] == ["gh", "auth", "status"]:
             return subprocess.CompletedProcess(argv, 0 if self.auth_ok else 1, "", "not logged in")
         if argv[:3] == ["gh", "issue", "list"]:
             return subprocess.CompletedProcess(argv, 0, json.dumps(self.issues), "")
-        if argv[:3] == ["gh", "issue", "create"]:
+        if argv[:2] == ["gh", "api"]:
+            payload_path = argv[argv.index("--input") + 1]
+            self.payloads.append(json.loads(Path(payload_path).read_text(encoding="utf-8")))
             out = f"https://github.com/{REPO}/issues/999\n" if self.create_rc == 0 else ""
             return subprocess.CompletedProcess(argv, self.create_rc, out, "boom")
         raise AssertionError(f"unexpected command {argv}")
 
     def created(self) -> list:
-        return [call for call in self.calls if call[:3] == ["gh", "issue", "create"]]
+        return [call for call in self.calls if call[0][:2] == ["gh", "api"]]
 
 
 def main() -> int:
@@ -243,42 +251,51 @@ def main() -> int:
         (root / "plugin/.claude-plugin").mkdir()
         (root / "plugin/.claude-plugin/plugin.json").write_text(json.dumps({"name": "diagram-design", "version": "7.8.9"}), encoding="utf-8")
         check("nearest manifest version is used", module.skill_version(scripts) == "7.8.9", module.skill_version(scripts))
-    repo_version = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"]
-    check("default lookup finds this checkout's version", module.skill_version() == repo_version, module.skill_version())
+    check("default lookup reports unknown without a bundled manifest", module.skill_version() == "unknown", module.skill_version())
 
-    # --- Duplicate search lists open issues by title key words.
+    # --- Duplicate search lists open issues with fixed gh arguments, then filters locally.
     gh = FakeGh(issues=[
         {"number": 7, "title": "export_png crashes on dark skin", "url": f"https://github.com/{REPO}/issues/7"},
         {"number": 8, "title": "Unrelated gallery tweak", "url": f"https://github.com/{REPO}/issues/8"},
     ])
     with fake_gh(gh):
         matches = module.find_duplicates("[Bug]: export_png crashes on the dark skin")
-    search = [call for call in gh.calls if call[:3] == ["gh", "issue", "list"]]
+    search = [call for call in gh.calls if call[0][:3] == ["gh", "issue", "list"]]
     check("duplicate search runs one gh issue list", len(search) == 1, repr(gh.calls))
     if search:
-        argv = search[0]
+        argv, kwargs = search[0]
         check("duplicate search targets the repo", argv[argv.index("--repo") + 1] == REPO if "--repo" in argv else False, repr(argv))
         check("duplicate search asks only for open issues", "--state" in argv and argv[argv.index("--state") + 1] == "open", repr(argv))
         check("duplicate search requests number,title,url", "--json" in argv and argv[argv.index("--json") + 1] == "number,title,url", repr(argv))
-        query = argv[argv.index("--search") + 1] if "--search" in argv else ""
-        check("duplicate search uses the title key words", "export_png" in query and "crashes" in query and "[bug]" not in query.lower() and " the " not in f" {query} ", query)
+        check("duplicate lookup never passes title words to gh", not any(word in " ".join(argv) for word in ("export_png", "crashes")), repr(argv))
+        check("duplicate lookup has a fixed result limit", argv[argv.index("--limit") + 1] == "100", repr(argv))
+        check("duplicate search explicitly disables shell", kwargs.get("shell") is False, repr(kwargs))
     check("duplicate search keeps only title matches", [m["number"] for m in matches] == [7], repr(matches))
     with fake_gh(None):
         check("duplicate search without gh returns None", module.find_duplicates("anything here") is None)
 
-    # --- Submit: gh auth status first, then gh issue create with the draft.
+    # --- Submit: keep user-controlled issue content in JSON data, not gh argv.
     gh = FakeGh()
     with fake_gh(gh), contextlib.redirect_stdout(io.StringIO()) as out:
         code = module.submit(draft)
     created = gh.created()
     check("submit returns 0 when gh files it", code == 0, str(code))
-    check("submit checks gh auth before creating", gh.calls and gh.calls[0][:3] == ["gh", "auth", "status"], repr(gh.calls))
-    check("submit runs gh issue create once", len(created) == 1, repr(gh.calls))
+    check("submit checks gh auth before creating", gh.calls and gh.calls[0][0][:3] == ["gh", "auth", "status"], repr(gh.calls))
+    check("submit runs gh api once", len(created) == 1, repr(gh.calls))
     if created:
-        argv = created[0]
-        expected = ["gh", "issue", "create", "--repo", REPO, "--title", draft["title"], "--body", draft["body"], "--label", "bug"]
-        check("gh issue create argv is exact", argv == expected, repr(argv))
+        argv, kwargs = created[0]
+        expected = ["gh", "api", f"repos/{REPO}/issues", "--method", "POST", "--input", argv[argv.index("--input") + 1], "--jq", ".html_url"]
+        check("gh api argv contains only the endpoint and a temp-file path", argv == expected and draft["title"] not in " ".join(argv) and draft["body"] not in " ".join(argv), repr(argv))
+        check("gh api reads the exact JSON issue payload", gh.payloads == [{"title": draft["title"], "body": draft["body"], "labels": draft["labels"]}], repr(gh.payloads))
+        check("gh api explicitly disables shell", kwargs.get("shell") is False, repr(kwargs))
+        check("temporary issue payload is removed after submission", not Path(argv[argv.index("--input") + 1]).exists(), argv[argv.index("--input") + 1])
     check("submit prints the new issue URL", f"https://github.com/{REPO}/issues/999" in out.getvalue(), out.getvalue())
+
+    bad_labels_draft = {**draft, "labels": ["bug", "--repo=attacker/example"]}
+    gh = FakeGh()
+    with fake_gh(gh), contextlib.redirect_stdout(io.StringIO()) as out:
+        code = module.submit(bad_labels_draft)
+    check("unexpected labels are rejected before issue creation", code != 0 and not gh.created() and "unexpected issue labels" in out.getvalue(), repr(gh.calls))
 
     gh = FakeGh(auth_ok=False)
     with fake_gh(gh), contextlib.redirect_stdout(io.StringIO()) as out:

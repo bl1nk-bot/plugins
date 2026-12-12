@@ -3,7 +3,7 @@ name: diagram-design
 description: สร้างแผนภาพแบบมีแบรนด์ ทั้งสถาปัตยกรรม การเปลี่ยนแปลงสถาปัตยกรรม สถานะระบบไอทีปัจจุบัน flowchart sequence state machine ER/data model steps timeline git graph swimlane quadrant radar/spider polar chart (polar/radial lollipop) loop/flywheel nested tree org chart layer stack exploded axonometric axonometric plan Venn pyramid/funnel treemap และ marimekko unit grid heatmap bar และ dumbbell waterfall line (slopegraph, ridgeline, streamgraph, bump) Gantt และ scatter (bubble, beeswarm, box plot) high-level process medallion data flow DP integration DP security matrix Sankey fishbone Wardley map kanban user journey service blueprint deployment dependency graph (arc diagram) UML class story map database schema SBGN requirement traceability event modeling schedule network packet structure และ procedure chart เป็น HTML/SVG/PNG รองรับการนำเข้า .drawio, Mermaid, .excalidraw และ PlantUML รวมถึง lifecycle phase maps, block decomposition trees และการแนะนำการใช้งาน (onboarding)
 license: MIT
 metadata:
-  version: "2.6"
+  version: "2.6.0"
 ---
 
 # Diagram Design

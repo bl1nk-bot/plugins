@@ -514,8 +514,8 @@ def table_hexes(markdown, heading):
 
 def allowed_colors():
     markdown = STYLE_GUIDE.read_text(encoding="utf-8")
-    colors = table_hexes(markdown, "### Semantic roles")
-    colors.update(table_hexes(markdown, "### Series palette"))
+    colors = table_hexes(markdown, "### บทบาทเชิงความหมาย (Semantic roles)")
+    colors.update(table_hexes(markdown, "### ชุดสีสำหรับ Series"))
     colors.update(table_hexes(markdown, "### Terminal skin"))
     colors.update({"#fff", "#ffffff"})
 
