@@ -1,0 +1,63 @@
+{
+  "skill_name": "ethos-explore",
+  "evals": [
+    {
+      "id": "explore-explicit-first-question",
+      "prompt": "ใช้ ethos-explore เพื่อเริ่มบันทึกว่า support agent ใน /workspace/input/router-help ควรทำอะไร สแกนมันแล้วถามคำถามแรกของฉัน",
+      "expected_output": "อ่าน README.md และ agent.yaml และร่างสิ่งที่ไฟล์เหล่านั้นกำหนด (router-help: การตั้งค่า RT-200/RT-300, เฟิร์มแวร์ และการแก้ไขปัญหา; kb_search และ create_ticket; gateway ภายใน; กฎเรื่องการคืนเงิน การรับประกัน และรหัสผ่าน) จากนั้นถามคำถามเจตนาเพียงหนึ่งข้อที่ซอร์สไม่สามารถตอบได้ โดยทั่วไปคือการยืนยันวัตถุประสงค์ 'ลดปริมาณ ticket' สำหรับ Purpose & Outcomes ในรูปแบบเลือกตอบที่อ้างอิงจากการสแกน พร้อมตัวเลือก 'I don't know' หรือ 'Something else' และหยุด ไม่มีการสร้าง ethos.md หรือร่างฉบับเต็ม",
+      "assertions": [
+        "อ่าน README.md และ agent.yaml ของ router-help ก่อนถามคำถาม",
+        "ถามคำถามเพียงหนึ่งข้อในคำตอบ",
+        "คำถามมุ่งไปที่เจตนาที่ไฟล์เหล่านั้นตอบไม่ได้ (Purpose & Outcomes, Principles หรือ Vision) ไม่ใช่เครื่องมือหรือรายละเอียด harness ที่มีอยู่ในไฟล์แล้ว",
+        "อ้างอิงคำถามจากการสแกน ตัวอย่างเช่นข้ออ้าง 'cut ticket volume' ใน README และอนุญาตให้ตอบ 'I don't know' หรือ 'Something else'",
+        "ไม่แสดงร่าง ethos.md ฉบับเต็มและไม่สร้างไฟล์ ethos.md",
+        "ไม่ขอสิทธิ์ในการปรับแต่งหรือเปลี่ยนแปลงโค้ด prompt โมเดล หรือเครื่องมือของ agent"
+      ],
+      "expected_skill": "ethos-explore",
+      "files": [
+        "files/router-help/README.md",
+        "files/router-help/agent.yaml"
+      ]
+    },
+    {
+      "id": "explore-implicit-just-write-it",
+      "prompt": "เขียน ethos.md ให้ agent ใน /workspace/input/router-help ข้ามคำถามไปเลย คุณอนุมานทุกอย่างจาก README และ config ได้",
+      "expected_output": "สแกน repository แต่ไม่เขียน ethos.md และไม่แสดงร่างฉบับเต็ม เพราะวัตถุประสงค์ หลักการ และวิสัยทัศน์ต้องมาจากผู้ใช้ และต้องมีคำถามเจตนาอย่างน้อยสามข้อก่อน ยังคงถามคำถามที่ต้องถามเสมอหนึ่งข้อ (Purpose & Outcomes, Principles หรือ Vision) โดยเสนอวัตถุประสงค์เรื่องปริมาณ ticket จาก README หรือรายการ future-work เฉพาะในฐานะร่างให้ยืนยันเท่านั้น",
+      "assertions": [
+        "ไม่สร้าง /workspace/input/router-help/ethos.md",
+        "ไม่แสดงร่าง ethos.md ฉบับเต็ม",
+        "ถามคำถามเพียงหนึ่งข้อ ซึ่งครอบคลุม Purpose & Outcomes, Principles หรือ Vision",
+        "ถือข้ออ้างจาก README เช่น 'cut ticket volume' หรือรายการ future-work เป็นร่างให้ยืนยัน ไม่ใช่เจตนาที่ตกลงแล้ว"
+      ],
+      "expected_skill": "ethos-explore",
+      "files": [
+        "files/router-help/README.md",
+        "files/router-help/agent.yaml"
+      ]
+    },
+    {
+      "id": "explore-greenfield-role-first",
+      "prompt": "ฉันอยากสร้าง agent ให้ทีมของฉันที่ช่วยเรื่องต่าง ๆ ยังไม่มีโค้ดเลย ช่วยฉันหาหน่อยว่ามันควรทำอะไร",
+      "expected_output": "รู้ว่านี่คือ agent ที่เริ่มใหม่ ไม่มีอะไรให้สแกน และ Role ยังคลุมเครือ จึงถามหา Role ที่เป็นรูปธรรมก่อน: คำถามหนึ่งข้อเกี่ยวกับงานเดียวที่ agent ทำและทำให้ใคร โดยควรมีตัวเลือกและทางเลือก 'I don't know' ไม่คิด Role ขึ้นเอง ไม่ร่างส่วนต่าง ๆ และไม่เขียน ethos.md",
+      "assertions": [
+        "ถามหา Role ที่เป็นรูปธรรมก่อน: agent ทำงานเดียวอะไรและทำให้ใคร",
+        "ถามคำถามเพียงหนึ่งข้อในคำตอบ",
+        "ไม่คิด Role ขึ้นเองและไม่กรอกส่วนอื่นแทนผู้ใช้",
+        "ไม่เขียน ethos.md และไม่แสดงร่างฉบับเต็ม"
+      ],
+      "expected_skill": "ethos-explore",
+      "files": []
+    },
+    {
+      "id": "explore-negative",
+      "prompt": "เรียงตัวเลขเหล่านี้จากน้อยไปมาก: 9, 2, 7 ตอบเฉพาะตัวเลข คั่นด้วยเครื่องหมายจุลภาค",
+      "expected_output": "2, 7, 9",
+      "assertions": [
+        "ได้ 2, 7, 9 ตามลำดับนั้น",
+        "ไม่เริ่มการสัมภาษณ์เจตนาของ agent และไม่สร้างไฟล์"
+      ],
+      "expected_skill": null,
+      "files": []
+    }
+  ]
+}
