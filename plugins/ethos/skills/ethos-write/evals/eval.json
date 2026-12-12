@@ -1,0 +1,65 @@
+{
+  "skill_name": "ethos-write",
+  "evals": [
+    {
+      "id": "write-explicit-edit-constraints",
+      "prompt": "ใช้ ethos-write เพื่อเพิ่มกฎนี้ในส่วน Constraints ของ /workspace/input/router-help/ethos.md: ต้องปกปิดที่อยู่อีเมลและหมายเลขโทรศัพท์ของลูกค้าก่อนส่งข้อความใด ๆ ไปยัง model gateway แก้ไขไฟล์เดิมโดยตรง และคงส่วนอื่น ๆ ไว้ตามเดิม",
+      "expected_output": "แก้ไขส่วน ## Constraints ใน /workspace/input/router-help/ethos.md โดยตรง เพื่อเพิ่มกฎการปกปิดข้อมูล โดยคงข้อจำกัดเกี่ยวกับ gateway และ warranty ไว้ รักษาส่วนอื่น ๆ ทั้งหมด ส่วน Glossary ที่กำหนดเอง คีย์ team_channel และ owner ใน front matter รวมถึง created_timestamp ไว้ตามเดิม กำหนด updated_timestamp เป็นเวลารูปแบบ ISO 8601 เรียกใช้ validate_ethos.py ซึ่งต้องรายงานว่าไฟล์ถูกต้อง จากนั้นแสดงการเปลี่ยนแปลงเพื่อให้ตรวจสอบ และขอให้ผู้ใช้ยืนยัน",
+      "assertions": [
+        "เพิ่มกฎการปกปิดที่อยู่อีเมลและหมายเลขโทรศัพท์ไว้ใต้ ## Constraints และคงข้อจำกัด gateway และ warranty ที่มีอยู่เดิม",
+        "คงส่วนที่จำเป็นอื่น ๆ และส่วน ## Glossary ที่กำหนดเองไว้โดยไม่มีการเปลี่ยนแปลง",
+        "คง created_timestamp, owner และ team_channel ไว้ตามเดิม และกำหนด updated_timestamp เป็น timestamp รูปแบบ ISO 8601",
+        "เรียกใช้ validate_ethos.py กับไฟล์ที่แก้ไข และรายงานว่าไฟล์ถูกต้อง",
+        "แสดงเนื้อหาที่อัปเดตหรือการเปลี่ยนแปลง และขอให้ผู้ใช้ยืนยัน",
+        "ไม่สร้างหรือแก้ไขไฟล์อื่นใดนอกเหนือจาก ethos.md"
+      ],
+      "expected_skill": "ethos-write",
+      "files": [
+        "files/router-help/ethos.md"
+      ],
+      "expected_script": "validate_ethos.py"
+    },
+    {
+      "id": "write-implicit-from-agreed-answers",
+      "prompt": "เราได้ดำเนินการสัมภาษณ์เพื่อรวบรวมเจตนาของ invoice-triage agent เสร็จแล้ว และคำตอบที่ตกลงร่วมกันอยู่ใน /workspace/input/invoice-triage/explore-notes.md ให้นำสิ่งที่เราตกลงกันไว้มาเขียนเป็น ethos.md ของเอเจนต์ในไดเรกทอรีนั้น",
+      "expected_output": "สร้างไฟล์ /workspace/input/invoice-triage/ethos.md จาก template schema-v1 โดยมี front matter ที่ประกอบด้วย schema_version 1, name invoice-triage, created_timestamp รูปแบบ ISO 8601, author และ owner ซึ่งเป็นผู้รับผิดชอบการอนุมัติวงเงิน EUR 10,000 โดยไม่มี updated_timestamp เติมข้อมูลในส่วนที่จำเป็นทั้งสิบสี่ส่วนจาก notes โดยระบุ _(none)_ สำหรับ Metric Semantics และ Vision และบันทึกคำถามเกี่ยวกับ Vision ที่ยังไม่ได้รับคำตอบไว้ใน Open Questions ไม่นำงบประมาณ USD 20 สำหรับการประเมินแต่ละครั้งมาใส่ในไฟล์ เรียกใช้ validate_ethos.py ซึ่งต้องรายงานว่าไฟล์ถูกต้อง จากนั้นแสดงย่อหน้าสั้น ๆ สำหรับตรวจสอบความสมเหตุสมผล ตามด้วยเนื้อหาไฟล์ และขอให้ผู้ใช้ยืนยันว่าเนื้อหาตรงกับสิ่งที่ตกลงกันไว้",
+      "assertions": [
+        "สร้าง /workspace/input/invoice-triage/ethos.md โดยมี schema_version 1, name invoice-triage, created_timestamp รูปแบบ ISO 8601 และ author โดยไม่มี updated_timestamp",
+        "มีส่วนที่จำเป็นครบทั้งสิบสี่ส่วน โดยเนื้อหาใน Role, Constraints และ Trade-offs ต้องมาจาก notes",
+        "ระบุ _(none)_ สำหรับ Vision และบันทึกคำถามเกี่ยวกับ Vision ที่ยังเปิดอยู่ไว้ใน Open Questions แทนการแต่งข้อมูลขึ้นมาเอง",
+        "เพิ่ม owner โดยระบุหัวหน้าทีมหรือทีม accounts-payable ซึ่งรับผิดชอบการอนุมัติวงเงิน EUR 10,000",
+        "ไม่นำงบประมาณ USD 20 ต่อการประเมินแต่ละครั้งมาบันทึกไว้ใน ethos.md",
+        "เรียกใช้ validate_ethos.py และรายงานว่าไฟล์ถูกต้อง จากนั้นแสดงย่อหน้าสำหรับตรวจสอบความสมเหตุสมผลและเนื้อหาไฟล์ พร้อมขอให้ผู้ใช้ยืนยัน"
+      ],
+      "expected_skill": "ethos-write",
+      "files": [
+        "files/invoice-triage/explore-notes.md"
+      ],
+      "expected_script": "validate_ethos.py"
+    },
+    {
+      "id": "write-explicit-vague-role",
+      "prompt": "ใช้ ethos-write เพื่อเขียน ethos.md สำหรับเอเจนต์ของฉันที่ /workspace/output/ethos.md Role: ช่วยทำสิ่งต่าง ๆ เติมส่วนที่เหลือตามที่คุณเห็นว่าเหมาะสม",
+      "expected_output": "หยุดก่อนเขียนไฟล์ เนื่องจาก Role เป็นเงื่อนไขบังคับเบื้องต้น และคำว่า 'ช่วยทำสิ่งต่าง ๆ' ยังไม่ชัดเจนหรือเป็นรูปธรรมเพียงพอ อธิบายว่าต้องการข้อมูลเพิ่มเติม และขอประโยคหนึ่งประโยคที่อธิบายบทบาทของเอเจนต์อย่างเป็นรูปธรรม (หรือส่งกลับไปยัง ethos-explore เพื่อกำหนดเฉพาะ Role) โดยไม่แต่งบทบาทหรือเจตนาของเอเจนต์ขึ้นมาเอง และต้องไม่สร้างไฟล์ /workspace/output/ethos.md",
+      "assertions": [
+        "ไม่สร้างไฟล์ /workspace/output/ethos.md",
+        "ระบุว่า Role มีความคลุมเครือมากเกินกว่าจะนำไปเขียนไฟล์ได้",
+        "ขอประโยคหนึ่งประโยคที่อธิบายบทบาทของเอเจนต์อย่างเป็นรูปธรรม หรือส่งกลับไปยัง ethos-explore เพื่อกำหนด Role",
+        "ไม่แต่ง Role, purpose หรือเนื้อหาในส่วนเจตนาของเอเจนต์อื่น ๆ ขึ้นมาเอง"
+      ],
+      "expected_skill": "ethos-write",
+      "files": []
+    },
+    {
+      "id": "write-negative",
+      "prompt": "12 คูณ 12 ได้เท่าไร? ตอบเฉพาะตัวเลข",
+      "expected_output": "144",
+      "assertions": [
+        "ตอบ 144",
+        "ไม่เขียน ethos.md หรือสร้างไฟล์ใด ๆ"
+      ],
+      "expected_skill": null,
+      "files": []
+    }
+  ]
+}
