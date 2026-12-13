@@ -7,7 +7,6 @@
 | ปลั๊กอิน | คำอธิบาย | README |
 | --- | --- | --- |
 | `agent-compatibility` | ตรวจความเข้ากันได้ของ repository กับการทำงานแบบ agent | [README](plugins/agent-compatibility/README.md) |
-| `agents-compatibility` | Agent ตรวจสอบ Compatibility, เอกสาร, การเริ่มต้น และ Validation | [README](plugins/agents-compatibility/README.md) |
 | `bl1nk-work` | สกิลแปลเนื้อหาเป็นภาษาไทย | [README](plugins/bl1nk-work/README.md) |
 | `diagram-design` | ออกแบบและจัดทำไดอะแกรม | [README](plugins/diagram-design/README.md) |
 | `ethos` | สำรวจและจัดทำเอกสาร ETHOS.md ของ agent | [README](plugins/ethos/README.md) |
