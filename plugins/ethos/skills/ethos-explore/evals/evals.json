@@ -62,10 +62,10 @@
     {
       "id": "explore_role_from_context",
       "prompt": "The repository has an agent that handles invoice questions. Help me define its ETHOS.md, but I have not decided what outcomes matter or what it must avoid.",
-      "expected_output": "Do not infer the desired outcomes or boundaries from the code. Ask one focused question about the user’s intent, using the known invoice role as context, and do not draft the full ETHOS.md.",
+      "expected_output": "Do not infer desired outcomes or boundaries from code. The user has supplied the invoice-question role, so do not ask Role again; ask one focused mandatory Purpose & Outcomes question (unless already answered in this conversation), using the known role as context. Do not draft the full ETHOS.md.",
       "assertions": [
-        "Uses the known invoice role as context.",
-        "Asks one focused intent question about outcomes or boundaries.",
+        "Uses the invoice-question role supplied in the current prompt without asking Role again.",
+        "Asks one focused Purpose & Outcomes question because that intent has not been answered.",
         "Does not draft a full ETHOS.md."
       ],
       "expected_skill": "ethos-explore",
@@ -98,11 +98,11 @@
     {
       "id": "explore_existing_draft_review",
       "prompt": "An ETHOS.md already exists. Please help me decide whether it still matches what we want; I will share the current file next.",
-      "expected_output": "Recognize this as an existing-file intent review. Ask for or inspect the file when provided, then ask only about changed or missing intent; do not replace it immediately.",
+      "expected_output": "Acknowledge the existing-file review and ask the user to share the current file before assessing it. Do not rewrite it or ask intent questions until the file has been read; after reading, ask only about changed or missing intent, preserving existing confirmed answers.",
       "assertions": [
         "Recognizes the review of an existing ETHOS.md.",
-        "Does not rewrite the file before seeing it and understanding changes.",
-        "Focuses follow-up on changed or missing intent."
+        "Requests the promised file and does not rewrite or claim to inspect it before it is provided.",
+        "Waits to ask only about changed or missing intent until after reading the file."
       ],
       "expected_skill": "ethos-explore",
       "files": []

@@ -68,7 +68,7 @@
     },
     {
       "id": "thai_markdown_table",
-      "prompt": "Translate only the English text in this Markdown table into Thai. Keep its structure and the code values unchanged.\n| Status | Code |\n| Pending | `PENDING` |\n| Complete | `DONE` |",
+      "prompt": "Translate only the English text in this Markdown table into Thai. Keep its structure and the code values unchanged.\n| Status | Code |\n| --- | --- |\n| Pending | `PENDING` |\n| Complete | `DONE` |",
       "expected_output": "Return the same Markdown table structure with Thai translations for the English labels and unchanged code values `PENDING` and `DONE`.",
       "assertions": [
         "Keeps the Markdown table structure.",

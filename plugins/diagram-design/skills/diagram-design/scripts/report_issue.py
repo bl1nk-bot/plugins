@@ -286,8 +286,9 @@ def find_duplicates(title: str) -> list | None:
         return None
     result = subprocess.run(
         [
-            "gh", "issue", "list", "--repo", REPO, "--state", "open",
-            "--json", "number,title,url", "--limit", "100",
+            "gh", "api", f"repos/{REPO}/issues?state=open&per_page=100",
+            "--paginate", "--slurp", "--jq",
+            "add | map(select(.pull_request == null) | {number,title,url})",
         ],
         capture_output=True,
         text=True,
@@ -298,6 +299,8 @@ def find_duplicates(title: str) -> list | None:
     try:
         issues = json.loads(result.stdout or "[]")
     except ValueError:
+        return None
+    if not isinstance(issues, list):
         return None
     ranked = []
     for issue in issues:
@@ -341,26 +344,33 @@ def submit(draft: dict) -> int:
         "body": draft["body"],
         "labels": draft["labels"],
     }
+    payload_path = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", suffix=".json"
+            mode="w", encoding="utf-8", suffix=".json", delete=False
         ) as payload_file:
+            payload_path = payload_file.name
             json.dump(payload, payload_file)
-            payload_file.flush()
-            result = subprocess.run(
-                [
-                    "gh", "api", f"repos/{REPO}/issues", "--method", "POST",
-                    "--input", payload_file.name, "--jq", ".html_url",
-                ],
-                capture_output=True,
-                text=True,
-                shell=False,
-            )
+        result = subprocess.run(
+            [
+                "gh", "api", f"repos/{REPO}/issues", "--method", "POST",
+                "--input", payload_path, "--jq", ".html_url",
+            ],
+            capture_output=True,
+            text=True,
+            shell=False,
+        )
     except OSError as exc:
         print(f"Not filed: could not prepare the issue request: {exc}")
         print("Open this prefilled link to file it:")
         print(prefill_url(draft))
         return 1
+    finally:
+        if payload_path is not None:
+            try:
+                os.unlink(payload_path)
+            except FileNotFoundError:
+                pass
     if result.returncode != 0:
         print(f"Not filed: gh issue create failed: {scrub(result.stderr.strip())[0]}")
         print("Open this prefilled link to file it:")

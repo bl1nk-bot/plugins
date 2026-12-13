@@ -1,5 +1,5 @@
-<!-- SPDX-File ลิขสิทธิ์ข้อความ: ลิขสิทธิ์ (c) 2026 บริษัท NVIDIA และบริษัทในเครือสงวนลิขสิทธิ์ทั้งหมด -->
-<!-- รหัสไลเซนส์ SPDX: Apache-2.0 -->
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 
 # เราเตอร์-ช่วยเหลือ
 

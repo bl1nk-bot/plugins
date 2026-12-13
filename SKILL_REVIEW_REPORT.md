@@ -40,7 +40,7 @@ SkillSpector/Tier 1 เดิมรายงาน TT5 สองจุดใน 
 
 การตรวจ dataset เป็นเพียงการตรวจรูปแบบและความครอบคลุม ไม่ใช่ live evaluation และไม่ได้พิสูจน์ว่า skill เพิ่มคุณภาพคำตอบ
 
-`verify-docs-sync.py` ยังตรวจไม่จบใน checkout นี้ เพราะคาดหวัง `plugins/diagram-design/README.md` และ Factory manifest ที่ไม่มีอยู่ใน tree นี้; จึงไม่ได้อ้างว่า docs-sync ผ่าน
+`verify-docs-sync.py` ยังตรวจไม่จบใน checkout นี้: `plugins/diagram-design/README.md` มีอยู่จริง แต่ตัวตรวจหยุดก่อนถึงการตรวจเอกสารเพราะไม่มี Factory manifest ที่คาดหวัง `plugins/diagram-design/.factory-plugin/plugin.json` (ยืนยันจาก traceback ปัจจุบัน). จึงไม่ได้อ้างว่า docs-sync ผ่าน และผลนี้ไม่ยืนยันว่ามี README ขาดหาย
 
 ## Tier 1, Tier 2 และ Tier 3
 
@@ -70,7 +70,7 @@ Tier 3 full evaluation ยังไม่มีผล. ติดตั้ง Bub
 ## วิธีตรวจซ้ำ
 
 ```bash
-source /home/ubuntu/.venvs/skillevaluator/bin/activate
+# Prerequisite: install SkillEvaluator 1.4.0 in a Python environment and ensure its `skillevaluator` executable is on PATH. Activate that environment first if needed.
 skillevaluator tier3 validate --strict --json plugins/<plugin>/skills/<skill>
 skillevaluator tier1 plugins/<plugin>/skills/<skill> --no-llm -o /tmp/tier1-<skill>
 ```

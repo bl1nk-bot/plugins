@@ -766,6 +766,17 @@
   "unmetered_attempts": [
     "Earlier targeted run completed one case (generation plus judge) without checkpointing usage, then had one failed generation call before the updated checkpoint harness ran; usage for those three calls is unknown."
   ],
-  "estimated_api_cost_usd": 0.020556,
-  "estimated_api_cost_credits": 3.083
+  "estimated_api_cost_usd": 0.026701,
+  "estimated_api_cost_credits": 4.005,
+  "successful_call_usage": {
+    "prompt_tokens": 10868,
+    "completion_tokens": 38938,
+    "api_calls": 56
+  },
+  "all_metered_call_usage": {
+    "prompt_tokens": 10880,
+    "completion_tokens": 51226,
+    "api_calls": 62,
+    "includes": "successful calls in usage plus all failed_attempts with recorded usage; excludes 3 unmetered attempts"
+  }
 }

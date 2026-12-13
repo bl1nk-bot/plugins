@@ -3,7 +3,7 @@ name: diagram-design
 description: สร้างแผนภาพแบบมีแบรนด์ ทั้งสถาปัตยกรรม การเปลี่ยนแปลงสถาปัตยกรรม สถานะระบบไอทีปัจจุบัน flowchart sequence state machine ER/data model steps timeline git graph swimlane quadrant radar/spider polar chart (polar/radial lollipop) loop/flywheel nested tree org chart layer stack exploded axonometric axonometric plan Venn pyramid/funnel treemap และ marimekko unit grid heatmap bar และ dumbbell waterfall line (slopegraph, ridgeline, streamgraph, bump) Gantt และ scatter (bubble, beeswarm, box plot) high-level process medallion data flow DP integration DP security matrix Sankey fishbone Wardley map kanban user journey service blueprint deployment dependency graph (arc diagram) UML class story map database schema SBGN requirement traceability event modeling schedule network packet structure และ procedure chart เป็น HTML/SVG/PNG รองรับการนำเข้า .drawio, Mermaid, .excalidraw และ PlantUML รวมถึง lifecycle phase maps, block decomposition trees และการแนะนำการใช้งาน (onboarding)
 license: MIT
 metadata:
-  version: "2.6.0"
+  version: "2.6"
 ---
 
 # การออกแบบแผนภาพ
@@ -60,7 +60,7 @@ metadata:
 
 ก่อนวาด ให้ถามตัวเองว่า *ผู้อ่านจะเรียนรู้ได้มากกว่าจากย่อหน้าที่เขียนดีหรือไม่?* ถ้าไม่ ก็ไม่ต้องวาด
 
-## 3. การเลือก: เลือกรูปแบบเชิงความหมายก่อน แล้วจึงเลือกประเภทภาพ
+## 3. Selection: semantic pattern, then visual type — การเลือก: เลือกรูปแบบเชิงความหมายก่อน แล้วจึงเลือกประเภทภาพ
 
 เมื่อพฤติกรรม สถานะ การบังคับใช้ หรือความเสี่ยงเป็นความหมายหลัก ให้โหลด [`references/semantic-patterns.md`](references/semantic-patterns.md) ก่อน แล้วเลือกรูปแบบหลักหนึ่งแบบ จากนั้นเลือกประเภทภาพที่ใกล้เคียงที่สุดสำหรับการจัดวาง หากไม่มีรูปแบบใดตรง ให้เลือกประเภทภาพโดยตรง
 
@@ -82,7 +82,7 @@ metadata:
 
 รูปแบบเชิงความหมายกำหนด primitives และงบประมาณที่เข้มงวดกว่า ส่วนประเภทภาพกำหนดไวยากรณ์การจัดวาง ใช้ [`references/animation.md`](references/animation.md) เฉพาะเมื่อผู้ใช้ขอการเคลื่อนไหว หรือการเคลื่อนไหวช่วยอธิบายการเปลี่ยนแปลงตามลำดับได้จริง ค่าเริ่มต้นคือแบบ static
 
-### แนวทางเลือกประเภทภาพ (54)
+### Visual-type guide (54) — แนวทางเลือกประเภทภาพ
 
 | หากต้องการแสดง…    | ใช้ | เอกสารอ้างอิง                                                                       |
 | --------------------- | --- | ------------------------------------------------------------------------------- |
@@ -386,6 +386,8 @@ metadata:
 - หากมีสองประเภทที่เหมาะสม ให้เลือกแกนหลักที่โดดเด่นกว่า รูปแบบเชิงความหมายอาจเพิ่ม primitives เฉพาะพฤติกรรม แต่ไม่ได้เพิ่มไวยากรณ์การจัดวางอีกชุด
 - หากเกินงบประมาณความซับซ้อน (§7) ให้แยกเป็นภาพรวมกับภาพรายละเอียด
 
+#### Rules of thumb: — หลักการเลือกแบบย่อ
+
 **ต้องโหลด type reference ที่เลือกจากคู่มือก่อนวาดเสมอ** เมื่อมีการกำหนดเส้นทางตามข้างต้น ให้โหลด `semantic-patterns.md` ด้วย และหากเลือกการเคลื่อนไหว ให้โหลด `animation.md`
 
 ### ยืนยันก่อนวาด
@@ -588,7 +590,7 @@ markup ที่แน่นอน (พื้นหลัง กระดาษ�
 6. เรนเดอร์แล้วดู จากไดเรกทอรีของ skill รัน `python3 scripts/export_png.py <file> <scratch-dir>/preview.png 1` ไปยังโฟลเดอร์ชั่วคราว (สเกล `1` เพื่อดูที่ขนาดจริง) ไม่ใช่ข้างไฟล์ที่จะส่งมอบ เพราะพรีวิวนี้ไม่ใช่การส่งออก เปิด PNG และมองหาข้อบกพร่องต่อไปนี้: ข้อความถูกตัดหรือทับกัน, ป้ายที่อยู่ห่างจาก connector ของตัวเอง, connector ที่ตัดกล่องที่ไม่ได้เชื่อมต่อด้วยหรือจบในที่ว่าง, connector ที่ซ้อนหรือรวมกัน, ช่องว่างระหว่างโหนดระดับเดียวกันไม่เท่ากัน, กลุ่มที่หนาแน่นอยู่ติดกับพื้นที่ว่าง, เนื้อหาถูกตัดที่ขอบ viewBox, ตัวอักษรเล็กจนอ่านไม่ได้ที่ 100% ระบุข้อบกพร่องอย่างน้อยหนึ่งข้อ หรือบอกเหตุผลว่าแต่ละข้อไม่เกี่ยว สิ่งใดที่ต้องอธิบายด้วยความเสียใจ ถือเป็นข้อบกพร่อง แก้ด้วยการปรับโครงสร้างก่อนการขยับพิกัด เช่น เปลี่ยนทิศทางการไหล จัดกลุ่มใหม่ ย่อป้าย หรือรวมเส้นขนาน เรนเดอร์ใหม่หลังแก้ไข ไม่เกินสองครั้ง เมื่อภาพคลุมเครือเรื่องเรขาคณิต ให้เชื่อ `scripts/verify_geometry.py` มากกว่าสายตา หาก Playwright หรือเบราว์เซอร์ไม่มี ให้ข้ามขั้นตอนนี้และเขียนในรายงานว่า "automated checks passed; not visually reviewed"
 7. รัน taste gate ใน §9
 
-## 11. การนำเข้าแผนภาพที่มีอยู่ (draw.io), Mermaid, Excalidraw และ PlantUML
+## 11. Importing an Existing Diagram (draw.io) — การนำเข้าแผนภาพที่มีอยู่ (draw.io), Mermaid, Excalidraw และ PlantUML
 
 เลือกแนวทางตามต้นทาง: `.drawio*` → [import-drawio.md](references/import-drawio.md) · `.mmd`, `.mermaid` หรือ Markdown ที่มีบล็อก fenced `mermaid` → [import-mermaid.md](references/import-mermaid.md) · `.excalidraw` → [import-excalidraw.md](references/import-excalidraw.md) · `.puml`, `.plantuml`, `.pu` หรือ Markdown ที่มีบล็อก fenced `plantuml` / `puml` → [import-plantuml.md](references/import-plantuml.md) ทำตามเมื่อผู้ใช้พูดว่า "แปลงแผนภาพนี้" "วาดใหม่" "ทำให้ดูดี" หรือสั่งนำเข้าที่ตรงกัน
 

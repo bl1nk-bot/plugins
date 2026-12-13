@@ -1,12 +1,12 @@
 # ผลการประเมิน Skill: ethos-orchestrate
 
-> Historical result: this report records a run from the date and evaluator version listed below. The skill content or evaluation inputs may have changed since then. It is not a current Tier 1, Tier 2, or Tier 3 result for this checkout.
+> Historical result only: this report records the evaluation run and evaluator version listed below. The skill content or evaluation inputs may have changed since then; none of the verdicts or tier statuses below establishes current status for this checkout.
+>
+> **Historical overall verdict: PASS — publication was recommended at the time of that run only; this is not a current recommendation.**
 
-> ✅ **ผลการประเมินโดยรวม: ผ่าน — แนะนำให้เผยแพร่**
+## Historical Publication Recommendation
 
-## Publication Recommendation
-
-แนะนำให้เผยแพร่ โดยพิจารณาจากหลักฐานการประเมินที่ดำเนินการเสร็จสมบูรณ์และแสดงไว้ในรายงานฉบับนี้
+ในการประเมินครั้งประวัติศาสตร์นี้ ผู้ประเมินแนะนำให้เผยแพร่โดยอ้างอิงจากหลักฐานที่บันทึกไว้ในรายงาน ณ เวลานั้นเท่านั้น; ไม่ใช่คำแนะนำสำหรับ checkout ปัจจุบัน
 
 ## Evaluation Metadata
 
@@ -75,6 +75,8 @@ Prompt Tokens รวมการอ่านข้อมูลจาก Cache �
 ค่า N/A หมายถึงไม่มีข้อมูลตัวนับการทำงานที่เกี่ยวข้อง และจะไม่มีการประมาณ Coverage ขึ้นเอง
 
 ## Tier Status
+
+สถานะ Tier ด้านล่างเป็นผลจากการประเมินในอดีตตามวันที่และเวอร์ชัน evaluator ที่ระบุไว้ ไม่ใช่สถานะปัจจุบันของ checkout นี้
 
 | Tier | วัตถุประสงค์ | สถานะ | หลักฐาน |
 |---|---|---|---|

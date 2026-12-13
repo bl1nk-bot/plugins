@@ -106,11 +106,12 @@
     },
     {
       "id": "diagram_negative_definition",
-      "prompt": "Explain the difference between a histogram and a bar chart in two short sentences. Do not create a diagram.",
-      "expected_output": "Explain the distinction in two short sentences without generating diagram code or an image.",
+      "prompt": "Explain in two short sentences why the monthly revenue total can rise even when the average order value falls. Do not create a chart or diagram.",
+      "expected_output": "Explain the relationship in exactly two short sentences, noting that more orders can offset a lower average order value. No chart or diagram is needed.",
       "assertions": [
-        "Uses two short sentences.",
-        "Does not create a diagram."
+        "Uses exactly two short sentences.",
+        "Explains that increased order volume can offset a lower average order value.",
+        "Does not create a chart or diagram."
       ],
       "expected_skill": null
     }

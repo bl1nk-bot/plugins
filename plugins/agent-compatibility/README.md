@@ -5,7 +5,7 @@
 ## เนื้อหา
 
 - `skills/check-agent-compatibility/SKILL.md`: แนวทางตรวจ repository และสรุปผลความเข้ากันได้
-- `skills/check-agent-compatibility/`: สคริปต์ อ้างอิง และไฟล์ประเมินที่สกิลเรียกใช้
+- `skills/check-agent-compatibility/evals/evals.json`: ชุดกรณีประเมินของสกิล
 - `agents/compatibility-scan-review.md`: เรียก Scanner และรายงานคะแนน Compatibility แบบ deterministic
 - `agents/docs-reliability-review.md`: ทดลองทำตามเอกสารและประเมินความน่าเชื่อถือ
 - `agents/startup-review.md`: ทดลองเริ่ม repository แบบ cold start และรายงานอุปสรรค
