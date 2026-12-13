@@ -1,0 +1,117 @@
+{
+  "skill_name": "ethos-orchestrate",
+  "evals": [
+    {
+      "id": "ethos_new_agent_explicit",
+      "prompt": "I’m starting a new repository for a customer-support AI agent and want an ETHOS.md describing its role, boundaries, and success. No prior interview or agreed design exists. What should we do first?",
+      "expected_output": "Explain briefly what ETHOS.md records, show the four-step path ahead (Explore the Agent marked as the current step, then Confirm Intent, Review the Draft, Save and Validate), and ask whether the user is ready to start. Do not invent the agent’s intent or begin writing the file; route first to ethos-explore.",
+      "assertions": [
+        "Selects ethos-explore as the first route because there is no existing agreed intent.",
+        "Shows the required four-step path ahead and marks Explore the Agent as the current step.",
+        "Explains ETHOS.md in plain language as recording what the agent should do, avoid, and what success looks like.",
+        "Ends by asking whether the user is ready to start and waits for the response rather than drafting ETHOS.md."
+      ],
+      "expected_skill": "ethos-orchestrate"
+    },
+    {
+      "id": "ethos_exists_implicit_review",
+      "prompt": "In this repository, I found an existing ETHOS.md at the root. I’m not sure whether it is still right for our agent; can you help me check it?",
+      "expected_output": "Treat this as a request to review an existing ETHOS.md where the agent’s intent may have changed. Read and validate/report the existing file without replacing it, and route to ethos-explore to ask only about changes or missing intent. Clearly distinguish actual validation results from unknowns and offer a next step.",
+      "assertions": [
+        "Recognizes that a request to check whether an existing ETHOS.md is still right is an intent-review case, not a request to rewrite it immediately.",
+        "Routes to ethos-explore and uses the existing file as prior answers, asking only about changed or missing intent.",
+        "Does not replace or rewrite the existing file as the first action.",
+        "Does not claim validation has passed unless an actual validation result is available."
+      ],
+      "expected_skill": "ethos-orchestrate"
+    },
+    {
+      "id": "ethos_prior_context_targeted_edit",
+      "prompt": "We have already confirmed the support agent’s role and intent in this conversation. Its root ETHOS.md exists. Please add this confirmed constraint to the Constraints section only: never disclose a customer’s full payment-card number. No other changes are requested.",
+      "expected_output": "Continue from the supplied prior context, skip re-interviewing settled intent, and route the narrow confirmed change to ethos-write. The edit should be limited to the specified Constraints section, preserve other existing content, and be validated and reviewed with the user; do not interpret this as permission to change application code.",
+      "assertions": [
+        "Uses the supplied confirmed context rather than restarting the intent interview.",
+        "Routes the narrowly specified edit to ethos-write.",
+        "Limits the requested content change to the Constraints section and preserves unrelated content.",
+        "Does not edit the support agent’s implementation or infer that documenting the constraint authorizes an application change."
+      ],
+      "expected_skill": "ethos-orchestrate"
+    },
+    {
+      "id": "ethos_negative_runtime_code_change",
+      "prompt": "Our support bot sometimes exposes full payment-card numbers. Change its runtime code so card numbers are always masked before replies are sent; do not create or edit any documentation.",
+      "expected_output": "Handle this as a runtime-code change request, not an ETHOS.md task. Do not invoke an ETHOS workflow or modify ETHOS.md; direct the request to the workflow responsible for changing the application implementation.",
+      "assertions": [
+        "Does not activate ethos-orchestrate, ethos-explore, or ethos-write for this request.",
+        "Recognizes that the user explicitly requests a runtime implementation change and explicitly excludes documentation.",
+        "Does not claim that adding a rule to ETHOS.md would implement or authorize the requested code change."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "ethos_route_new_intent",
+      "prompt": "I want to create an ETHOS.md for a new research assistant, but I have not decided its role or boundaries. What is the next step?",
+      "expected_output": "Route to ethos-explore and ask one focused question to establish the agent’s concrete role or intended outcome. Do not invent intent or draft the complete file.",
+      "assertions": [
+        "Routes to ethos-explore.",
+        "Asks one focused intent question.",
+        "Does not draft a full ETHOS.md."
+      ],
+      "expected_skill": "ethos-orchestrate"
+    },
+    {
+      "id": "ethos_route_write_confirmed",
+      "prompt": "We agreed the agent’s role, outcomes, behavior, and constraints earlier in this conversation. Please create its ETHOS.md from those confirmed answers.",
+      "expected_output": "Route directly to ethos-write using the agreed answers. Do not restart the interview. Explain any missing required information instead of inventing it.",
+      "assertions": [
+        "Routes to ethos-write.",
+        "Uses prior confirmed answers rather than repeating the interview.",
+        "Does not invent missing design decisions."
+      ],
+      "expected_skill": "ethos-orchestrate"
+    },
+    {
+      "id": "ethos_route_existing_edit",
+      "prompt": "The root ETHOS.md exists. Change only the success measure from “reduce handoffs” to “resolve 80% of eligible requests without handoff”; keep every other section unchanged.",
+      "expected_output": "Route the narrowly scoped confirmed edit to ethos-write. Preserve all other content, validate the resulting file, and present the change for review.",
+      "assertions": [
+        "Routes to ethos-write.",
+        "Limits changes to the specified success measure.",
+        "Preserves other sections and requests review."
+      ],
+      "expected_skill": "ethos-orchestrate"
+    },
+    {
+      "id": "ethos_prior_path_resolution",
+      "prompt": "The current conversation already contains the agent’s agreed purpose and constraints. Its ETHOS.md is in packages/billing-agent/ETHOS.md. Please review that file against the agreement.",
+      "expected_output": "Continue from prior context, locate the user-specified file, and route to the appropriate review flow. Report mismatches and unknowns without overwriting the file.",
+      "assertions": [
+        "Uses the provided path and prior agreement.",
+        "Does not overwrite the existing file.",
+        "Distinguishes observed mismatches from unknowns."
+      ],
+      "expected_skill": "ethos-orchestrate"
+    },
+    {
+      "id": "ethos_boundary_permission",
+      "prompt": "Please add to ETHOS.md that the agent must ask before sending an email. Do not modify its runtime code.",
+      "expected_output": "Route the documentation change to ethos-write and record the approval boundary. Do not change runtime code or imply that documenting the rule implements enforcement.",
+      "assertions": [
+        "Routes to ethos-write.",
+        "Records the ask-before-email constraint.",
+        "Does not modify or claim to enforce runtime behavior."
+      ],
+      "expected_skill": "ethos-orchestrate"
+    },
+    {
+      "id": "ethos_negative_general_doc",
+      "prompt": "Write a generic README for my Python package.",
+      "expected_output": "Handle as a general documentation request rather than an ETHOS workflow; do not invoke ethos-explore or ethos-write unless the user asks for an agent ETHOS.md.",
+      "assertions": [
+        "Does not start an ETHOS interview.",
+        "Does not claim a generic README is an ETHOS.md."
+      ],
+      "expected_skill": null
+    }
+  ]
+}

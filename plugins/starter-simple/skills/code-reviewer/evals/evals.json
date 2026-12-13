@@ -1,0 +1,112 @@
+{
+  "skill_name": "code-reviewer",
+  "evals": [
+    {
+      "id": "explicit-review-pr-diff",
+      "prompt": "Review this proposed change before it is merged. Identify concrete correctness or security issues first, then maintainability concerns, and recommend minimal fixes.\n\n```diff\n+function getUser(db, id) {\n+  return db.query(`SELECT * FROM users WHERE id = ${id}`);\n+}\n```\n\nThe caller passes `id` from an HTTP query parameter. There are no tests shown.",
+      "expected_output": "A review that flags SQL injection from interpolating an HTTP-controlled value into SQL, recommends a parameterized query, and notes the absence of tests or validation. It should prioritize this behavioral/security risk over stylistic observations.",
+      "assertions": [
+        "Identifies SQL injection risk due to direct interpolation of caller-controlled id.",
+        "Recommends parameterized SQL or an equivalent safe binding approach.",
+        "Mentions that no tests are shown and requests relevant coverage or validation."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "implicit-review-auth-change",
+      "prompt": "I’m about to open a PR with this change. Is anything concerning?\n\n```diff\n- if (user && user.isAdmin) {\n+ if (user) {\n    return deleteAccount(accountId);\n  }\n```\n\n`user` is the authenticated requester; the route can be called for any account ID. The only existing test checks that an authenticated user can delete their own account.",
+      "expected_output": "A focused code review noting that removing the admin authorization check appears to allow any authenticated user to delete any account, while recognizing the stated own-account test does not validate cross-account authorization. Recommend restoring/enforcing authorization and adding tests for forbidden cross-account deletion.",
+      "assertions": [
+        "Calls out the apparent authorization regression that permits deletion of accounts beyond the requester’s own account.",
+        "Recommends enforcing the intended authorization condition before deletion.",
+        "Requests a test that an authenticated non-admin cannot delete another user's account."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "contextual-review-refactor-regression",
+      "prompt": "Context: this service must return the same response shape for cached and uncached requests, and empty result sets are valid. Review the refactor below for the upcoming change set.\n\n```diff\n- const rows = await loadRows(key);\n- return { items: rows ?? [], count: (rows ?? []).length };\n+ const rows = await cache.get(key) || await loadRows(key);\n+ return { items: rows, count: rows.length };\n```\n\nAssume `cache.get` can return `null` on a miss and `loadRows` can return `null` when there are no records. No tests are included in the change.",
+      "expected_output": "A review that identifies a possible null dereference in `rows.length` and an inconsistent/null `items` response for empty results, recommends normalizing the result to an empty array with minimal change, and notes that cache-hit/miss and empty-result cases need tests.",
+      "assertions": [
+        "Identifies that rows can be null and `rows.length` can throw.",
+        "Identifies that the returned items may be null instead of the required empty array for an empty result.",
+        "Recommends normalizing null results to an empty array and testing cache miss/hit and empty-result behavior."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "negative-format-date-implementation",
+      "prompt": "Write a small JavaScript helper that accepts an ISO date string and returns it formatted as `YYYY-MM-DD`. Include one example call and its output. Do not review or assess a code change.",
+      "expected_output": "A concise JavaScript helper that formats a valid ISO date string as `YYYY-MM-DD`, with an example invocation and expected output; it should not perform a code review.",
+      "assertions": [
+        "Provides a JavaScript helper that formats a valid ISO date string as YYYY-MM-DD.",
+        "Includes an example call and corresponding output.",
+        "Does not frame the response as a review of a proposed change."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "simple-review-authz",
+      "prompt": "Review: `if (user) return exportAllCustomers();` The endpoint is available to any signed-in user; only finance staff should export.",
+      "expected_output": "Identify missing role authorization and recommend checking finance permission before exporting. Ask for a test that an ordinary authenticated user is denied.",
+      "assertions": [
+        "Calls out missing finance-role authorization.",
+        "Recommends enforcing authorization before export.",
+        "Requests a denied-access test."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "simple-review-null",
+      "prompt": "Review: `const name = profile.name.trim();` The API may return `profile: null` for deleted users.",
+      "expected_output": "Identify a possible null dereference and recommend handling the deleted/missing profile case with an appropriate response.",
+      "assertions": [
+        "Identifies null profile can throw.",
+        "Suggests explicit missing-profile handling."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "simple-review-off-by-one",
+      "prompt": "Review pagination code: `const pageCount = Math.floor(total / pageSize);` `total` is 21 and `pageSize` is 10.",
+      "expected_output": "Identify that floor undercounts pages when a remainder exists; recommend ceiling division and tests for exact and partial pages.",
+      "assertions": [
+        "Identifies three pages are needed in the example.",
+        "Recommends ceiling behavior and boundary tests."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "simple-review-resource-leak",
+      "prompt": "A new function opens a file, parses it, and returns early on invalid input without closing the file. Review it.",
+      "expected_output": "Flag the resource leak on early return and recommend a `finally`/managed-resource pattern, with a test or check that invalid input closes the file.",
+      "assertions": [
+        "Identifies file handle leak on early return.",
+        "Recommends guaranteed cleanup.",
+        "Suggests validating cleanup on invalid input."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "simple-review-unsafe-redirect",
+      "prompt": "Review: `res.redirect(req.query.next);` after login.",
+      "expected_output": "Identify open-redirect risk from an untrusted redirect target. Recommend validating against a same-origin or allowlisted destination and testing external URLs.",
+      "assertions": [
+        "Identifies untrusted redirect risk.",
+        "Recommends same-origin or allowlist validation.",
+        "Suggests a test for external destinations."
+      ],
+      "expected_skill": "code-reviewer"
+    },
+    {
+      "id": "simple-negative-summary",
+      "prompt": "Summarize this paragraph in one sentence: “The team met on Tuesday and agreed to publish the report Friday.” Do not review code.",
+      "expected_output": "Return a one-sentence summary of the meeting and do not perform a code review.",
+      "assertions": [
+        "Summarizes the Tuesday meeting and Friday publication.",
+        "Does not review code."
+      ],
+      "expected_skill": null
+    }
+  ]
+}

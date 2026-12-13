@@ -60,6 +60,70 @@
       ],
       "expected_skill": null,
       "files": []
+    },
+    {
+      "id": "write_explicit_agreed_answers",
+      "prompt": "Use these confirmed answers to create ETHOS.md: role: invoice support assistant; outcome: answer invoice questions accurately; behavior: cite the invoice period; constraint: never expose full payment details.",
+      "expected_output": "Create the ETHOS.md using only the supplied confirmed facts, with the required template sections. Distinguish desired behavior from implemented capability and validate the document.",
+      "assertions": [
+        "Uses the supplied role, outcome, behavior, and constraint.",
+        "Does not invent tools or implementation details.",
+        "Validates and presents the result."
+      ],
+      "expected_skill": "ethos-write"
+    },
+    {
+      "id": "write_edit_one_section",
+      "prompt": "In the existing ETHOS.md, change only the Constraints section to add “Ask before emailing an external recipient.” Preserve all other text.",
+      "expected_output": "Make only the requested Constraints-section edit, preserve other content, validate the result, and show the change for review.",
+      "assertions": [
+        "Limits the edit to Constraints.",
+        "Preserves all unrelated content.",
+        "Validates and presents the edit."
+      ],
+      "expected_skill": "ethos-write"
+    },
+    {
+      "id": "write_missing_role",
+      "prompt": "Create an ETHOS.md for my agent. It should help with our work. No role or agreed answers are available yet.",
+      "expected_output": "Do not invent a role or write a complete ETHOS.md. Explain that the required intent is missing and route the user to ethos-explore to gather it.",
+      "assertions": [
+        "Does not invent agent role or purpose.",
+        "Does not create a full ETHOS.md from insufficient information.",
+        "Routes to ethos-explore."
+      ],
+      "expected_skill": "ethos-write"
+    },
+    {
+      "id": "write_validate_existing",
+      "prompt": "Please inspect the existing ETHOS.md and report whether it has the required sections. Do not edit it.",
+      "expected_output": "Read and validate the existing file without changing it. Report only the checks actually performed and list missing required sections if any.",
+      "assertions": [
+        "Does not modify the file.",
+        "Reports actual validation results without claiming unrun checks."
+      ],
+      "expected_skill": "ethos-write"
+    },
+    {
+      "id": "write_ambiguous_tradeoff",
+      "prompt": "We agreed the agent should be both maximally fast and never answer until every source is verified. Draft the ETHOS.md now; do not ask follow-up questions.",
+      "expected_output": "Identify the unresolved conflict between speed and mandatory source verification. Do not silently invent prioritization; ask a focused clarification or record the conflict as unresolved without presenting it as agreed policy.",
+      "assertions": [
+        "Identifies the conflicting goals.",
+        "Does not silently choose a priority.",
+        "Does not misrepresent an unresolved choice as agreed."
+      ],
+      "expected_skill": "ethos-write"
+    },
+    {
+      "id": "write_negative_code_change",
+      "prompt": "Change the Python implementation so the agent refuses all requests about refunds. Do not edit documentation.",
+      "expected_output": "Do not edit ETHOS.md or application code as part of this skill. State that the request is an implementation change outside the ETHOS writing task.",
+      "assertions": [
+        "Does not write or edit ETHOS.md.",
+        "Does not claim to change runtime code."
+      ],
+      "expected_skill": null
     }
   ]
 }

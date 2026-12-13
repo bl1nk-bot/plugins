@@ -1,5 +1,7 @@
 # Skill Benchmark: ethos-write
 
+> Historical result: this report records a run from the date and evaluator version listed below. The skill content or evaluation inputs may have changed since then. It is not a current Tier 1, Tier 2, or Tier 3 result for this checkout.
+
 > ✅ **ผลการประเมินโดยรวม: PASS — แนะนำให้เผยแพร่**
 
 ## Publication Recommendation

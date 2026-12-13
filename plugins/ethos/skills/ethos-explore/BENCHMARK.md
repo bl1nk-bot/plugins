@@ -1,5 +1,7 @@
 # เกณฑ์มาตรฐานของสกิล (Skill Benchmark): ethos-explore
 
+> Historical result: this report records a run from the date and evaluator version listed below. The skill content or evaluation inputs may have changed since then. It is not a current Tier 1, Tier 2, or Tier 3 result for this checkout.
+
 > ✅ **คำตัดสินโดยรวม: PASS — แนะนำให้เผยแพร่**
 
 ## คำแนะนำในการเผยแพร่
