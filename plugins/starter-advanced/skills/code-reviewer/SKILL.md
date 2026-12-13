@@ -1,27 +1,27 @@
 ---
 name: code-reviewer
-description: Review code for correctness, maintainability, and security risks. Use when preparing a PR or auditing a change set.
+description: ตรวจทานโค้ดด้านความถูกต้อง ความง่ายต่อการบำรุงรักษา และความเสี่ยงด้านความปลอดภัย ใช้เมื่อเตรียม PR หรือตรวจสอบชุดการเปลี่ยนแปลง
 ---
 
-# Advanced code reviewer
+# ผู้ตรวจทานโค้ดขั้นสูง
 
-## When to use
+## ควรใช้เมื่อใด
 
-- Reviewing a change set with cross-file behavior or important security boundaries
-- Assessing changes to authentication, authorization, data handling, concurrency, or external services
-- Preparing a pull request that needs evidence-based findings and targeted validation
+- เมื่อตรวจทานชุดการเปลี่ยนแปลงที่มีพฤติกรรมข้ามไฟล์หรือขอบเขตความปลอดภัยที่สำคัญ
+- เมื่อประเมินการเปลี่ยนแปลงด้านการยืนยันตัวตน การอนุญาต การจัดการข้อมูล การทำงานพร้อมกัน หรือบริการภายนอก
+- เมื่อเตรียม pull request ที่ต้องมีข้อค้นพบซึ่งอิงหลักฐานและการตรวจสอบยืนยันแบบเจาะจง
 
-## Review process
+## กระบวนการตรวจทาน
 
-1. Establish the intended behavior from the diff, nearby code, tests, and stated constraints. Keep confirmed behavior separate from assumptions.
-2. Trace important data and control flows across affected files. Check trust boundaries, authorization, error handling, persistence, concurrency, and compatibility where they apply.
-3. Prioritize defects by user impact and exploitability. Ignore style preferences unless they create a concrete maintenance or correctness risk.
-4. For each finding, identify the affected location, explain the failure path, and state the impact. Include assumptions when the evidence depends on them.
-5. Recommend the smallest safe correction and focused tests that would detect the issue. Do not claim a test or command was run unless its result is available.
+1. ทำความเข้าใจพฤติกรรมที่ตั้งใจไว้จาก diff โค้ดบริเวณใกล้เคียง การทดสอบ และข้อจำกัดที่ระบุไว้ แยกพฤติกรรมที่ยืนยันแล้วออกจากข้อสมมติ
+2. ติดตามลำดับการไหลของข้อมูลและการควบคุมที่สำคัญข้ามไฟล์ที่ได้รับผลกระทบ ตรวจสอบขอบเขตความเชื่อถือ การอนุญาต การจัดการข้อผิดพลาด การคงอยู่ของข้อมูล การทำงานพร้อมกัน และความเข้ากันได้ตามความเหมาะสม
+3. จัดลำดับความสำคัญของข้อบกพร่องตามผลกระทบต่อผู้ใช้และความสามารถในการโจมตีได้ มองข้ามความชอบด้านรูปแบบ เว้นแต่จะก่อให้เกิดความเสี่ยงที่เป็นรูปธรรมต่อการบำรุงรักษาหรือความถูกต้อง
+4. สำหรับแต่ละข้อค้นพบ ให้ระบุตำแหน่งที่ได้รับผลกระทบ อธิบายเส้นทางที่ทำให้เกิดความล้มเหลว และระบุผลกระทบ รวมข้อสมมติไว้ด้วยเมื่อหลักฐานขึ้นอยู่กับข้อสมมติเหล่านั้น
+5. แนะนำการแก้ไขที่ปลอดภัยและมีขอบเขตเล็กที่สุด พร้อมการทดสอบแบบเจาะจงที่จะตรวจพบปัญหา อย่าอ้างว่าได้รันการทดสอบหรือคำสั่งใด เว้นแต่มีผลลัพธ์ยืนยัน
 
-## Response format
+## รูปแบบคำตอบ
 
-- Start with actionable findings, ordered by severity. Include file and line references when available.
-- Separate verified defects from questions or conditional risks.
-- If no actionable finding is supported, say so and note any important validation that remains.
-- Keep the summary brief. Do not rewrite the change or make repository edits unless asked.
+- เริ่มด้วยข้อค้นพบที่นำไปดำเนินการได้ โดยเรียงตามระดับความรุนแรง ระบุไฟล์และบรรทัดเมื่อมีข้อมูล
+- แยกข้อบกพร่องที่ตรวจสอบยืนยันแล้วออกจากคำถามหรือความเสี่ยงที่ขึ้นอยู่กับเงื่อนไข
+- หากไม่มีข้อค้นพบที่มีหลักฐานรองรับและนำไปดำเนินการได้ ให้ระบุเช่นนั้น พร้อมบอกการตรวจสอบยืนยันที่สำคัญซึ่งยังคงค้างอยู่
+- สรุปให้กระชับ อย่าเขียนการเปลี่ยนแปลงใหม่หรือแก้ไข repository เว้นแต่ได้รับการร้องขอ

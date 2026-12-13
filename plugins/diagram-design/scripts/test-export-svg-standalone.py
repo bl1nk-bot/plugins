@@ -468,7 +468,7 @@ class ExportSvgStandaloneTests(unittest.TestCase):
                 self.assertEqual(rect.get("fill-opacity"), opacity)
 
     def test_manual_paint_recipe_retains_css_clamping(self) -> None:
-        section = EXPORT_MD.read_text(encoding="utf-8").split("7. Normalize colors", 1)[1]
+        section = EXPORT_MD.read_text(encoding="utf-8").split("7. ทำให้สีเป็นมาตรฐาน", 1)[1]
         match = re.search(r"```python\n(.*?)\n   ```", section, re.DOTALL)
         self.assertIsNotNone(match)
         recipe = "\n".join(line[3:] if line.startswith("   ") else line for line in match.group(1).splitlines())
@@ -686,16 +686,16 @@ class ExportSvgStandaloneTests(unittest.TestCase):
     def test_export_md_documents_helper_css_and_defs(self) -> None:
         text = EXPORT_MD.read_text(encoding="utf-8")
         self.assertIn("scripts/export_svg.py", text)
-        self.assertIn("Carry page CSS into the SVG", text)
-        self.assertIn("Namespace `<defs>` IDs", text)
-        self.assertIn("longest-id-first", text)
+        self.assertIn("**ส่งต่อ CSS ของหน้าเข้าไปใน SVG**", text)
+        self.assertIn("ใส่ namespace ให้ ID ใน defs", text)
+        self.assertIn("ยาวที่สุดก่อน", text)
         self.assertIn("class=", text)
-        self.assertIn("black boxes", text)
-        self.assertIn("fonts-only", text)
+        self.assertIn("กล่องสีดำ", text)
+        self.assertIn("--system-fonts", text)
         self.assertIn("R&D", text)
-        self.assertIn("accessible-name guarantee alone is not enough", text)
-        self.assertIn("`svg .zone` becomes `#<slug>-root .zone`", text)
-        self.assertIn("`stroke=\"currentColor\"` reads `color`", text)
+        self.assertIn("การรับประกันชื่อที่เข้าถึงได้เพียงอย่างเดียวไม่เพียงพอ", text)
+        self.assertIn("`svg .zone` กลายเป็น `#<slug>-root .zone`", text)
+        self.assertIn("`stroke=\"currentColor\"` อ่านค่า `color`", text)
         self.assertIn('`data-motion-item=""`', text)
 
     def test_loop_export_carries_scoped_css(self) -> None:

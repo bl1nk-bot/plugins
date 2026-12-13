@@ -2,6 +2,17 @@
 
 สร้างและเผยแพร่ปลั๊กอิน Marketplace จากที่ repo เพียงแห่งเดียว
 
+## ปลั๊กอินใน Repository
+
+| ปลั๊กอิน | คำอธิบาย | README |
+| --- | --- | --- |
+| `agent-compatibility` | ตรวจความเข้ากันได้ของ repository กับการทำงานแบบ agent | [README](plugins/agent-compatibility/README.md) |
+| `bl1nk-work` | สกิลแปลเนื้อหาเป็นภาษาไทย | [README](plugins/bl1nk-work/README.md) |
+| `diagram-design` | ออกแบบและจัดทำไดอะแกรม | [README](plugins/diagram-design/README.md) |
+| `ethos` | สำรวจและจัดทำเอกสาร ETHOS.md ของ agent | [README](plugins/ethos/README.md) |
+| `starter-advanced` | เทมเพลตปลั๊กอิน Cursor ที่มีองค์ประกอบตัวอย่างหลายประเภท | [README](plugins/starter-advanced/README.md) |
+| `starter-simple` | เทมเพลตปลั๊กอิน Cursor แบบเรียบง่าย | [README](plugins/starter-simple/README.md) |
+
 มีปลั๊กอินเริ่มต้นให้สองตัว:
 
 - **starter-simple**: มีเฉพาะกฎ (rules) และทักษะ (skills)

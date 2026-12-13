@@ -1,13 +1,15 @@
 # starter-advanced
 
-Full-featured Cursor plugin starter.
+เทมเพลตปลั๊กอิน Cursor ที่มีองค์ประกอบตัวอย่างครบสำหรับเริ่มต้นพัฒนา
 
-## Included
+## เนื้อหา
 
-- `rules/`: coding standards and review checklist
-- `skills/code-reviewer/`: code review skill
-- `agents/`: security reviewer agent
-- `commands/`: deploy-staging command
-- `hooks/hooks.json`: hook definitions
-- `scripts/`: hook script placeholders
-- `mcp.json`: MCP server config
+- `rules/`: แนวทางการเขียนโค้ดและรายการตรวจทาน
+- `skills/code-reviewer/`: สกิลสำหรับตรวจทานโค้ด
+- `agents/`: Agent สำหรับตรวจสอบความปลอดภัย
+- `commands/`: คำสั่ง deploy-staging
+- `hooks/hooks.json`: นิยาม hooks
+- `scripts/`: ตัวอย่างสคริปต์ hooks
+- `mcp.json`: การตั้งค่า MCP
+
+แทนที่ตัวอย่างและ placeholder ด้วยเนื้อหาของปลั๊กอินจริงก่อนเผยแพร่

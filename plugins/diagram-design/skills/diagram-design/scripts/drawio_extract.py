@@ -30,10 +30,12 @@ import struct
 import sys
 import zlib
 from dataclasses import dataclass, field, asdict
+from defusedxml.common import DefusedXmlException
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
-from xml.etree import ElementTree as ET
+import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as DefusedET
 
 # --------------------------------------------------------------------------
 # container / payload decoding
@@ -389,7 +391,10 @@ def parse_page(diagram: ET.Element, index: int) -> Page:
         if not inflated:
             return page
         _reject_unsafe_xml(inflated, f"page {index}")
-        model = ET.fromstring(inflated)
+        try:
+            model = DefusedET.fromstring(inflated)
+        except (ET.ParseError, DefusedXmlException) as exc:
+            _fail(f"page {index}: unsafe or malformed XML ({exc})")
         if model.tag != "mxGraphModel":
             found = model.find(".//mxGraphModel")
             if found is None:
@@ -608,8 +613,8 @@ def parse_file(path: Path) -> list[Page]:
     xml = load_mxfile(path)
     _reject_unsafe_xml(xml, path.name)
     try:
-        root = ET.fromstring(xml)
-    except ET.ParseError as exc:
+        root = DefusedET.fromstring(xml)
+    except (ET.ParseError, DefusedXmlException) as exc:
         _fail(f"{path.name}: malformed XML ({exc})")
     if root.tag == "mxGraphModel":
         wrapper = ET.Element("diagram", {"name": path.stem, "id": "single"})

@@ -17,7 +17,8 @@ Fixes the export gaps that make a fragment unsafe to open or inline:
 3. HTML-only attribute syntax (``<g data-motion-item>``, ``data-step=1``) is
    rewritten as XML so the standalone file parses.
 
-The algorithm matches ``references/export.md``. No third-party deps.
+The algorithm matches ``references/export.md``. XML parsing uses defusedxml;
+install dependencies with ``python3 -m pip install -r scripts/requirements.txt``.
 """
 
 from __future__ import annotations
@@ -28,6 +29,8 @@ import html as html_entities
 import re
 import sys
 import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as DefusedET
+from defusedxml.common import DefusedXmlException
 from pathlib import Path
 from typing import Callable, Iterator
 
@@ -1407,12 +1410,12 @@ def normalize_rgba_presentation_attrs(svg: str) -> str:
     # A parent's paint and opacity may be inherited independently. Converting
     # its color alpha into opacity would also change children overriding paint.
     try:
-        elements = list(ET.fromstring(svg).iter())
+        elements = list(DefusedET.fromstring(svg).iter())
         descendants = {
             index: list(element.iter())[1:]
             for index, element in enumerate(elements) if len(element)
         }
-    except ET.ParseError:
+    except (ET.ParseError, DefusedXmlException):
         return svg  # The existing final XML validator supplies the public error.
     opacity_counts = {"fill-opacity": 0, "stroke-opacity": 0}
     styles = list(STYLE_BLOCK_RE.findall(svg))
@@ -1565,8 +1568,8 @@ def export_svg_document(html: str, source_path: Path, system_fonts: bool = False
     document = '<?xml version="1.0" encoding="UTF-8"?>\n' + svg + "\n"
     # Catch any remaining XML-breaking characters in carried content.
     try:
-        ET.fromstring(document)
-    except ET.ParseError as exc:
+        DefusedET.fromstring(document)
+    except (ET.ParseError, DefusedXmlException) as exc:
         raise ValueError(f"exported SVG is not well-formed XML: {exc}") from exc
     return document
 

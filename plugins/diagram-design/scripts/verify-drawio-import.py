@@ -869,12 +869,12 @@ def check_docs() -> None:
     for needle in (
         "drawio_extract.py",
         "output-spec.md",
-        "## Step 1 — Extract the IR",
-        "## Step 3 — Pick the target type",
-        "Multi-page files",
-        "## Anti-patterns",
-        "fidelity ledger",
-        "untrusted data",
+        "## ขั้นที่ 1 — ดึง IR",
+        "## ขั้นที่ 3 — เลือกประเภทเป้าหมาย",
+        "## ไฟล์หลายหน้า",
+        "ห้ามฝังภาพของซอร์สกลับเข้าไป",
+        "บัญชีความเที่ยงตรง",
+        "ข้อมูลที่ไม่น่าเชื่อถือ",
         "--page all",
     ):
         if needle not in import_text:
@@ -904,7 +904,12 @@ def check_docs() -> None:
     for audience in ("engineer", "mixed", "executive"):
         if audience not in output_text:
             fail(f"output-spec.md missing audience level {audience}")
-    for needle in ("Degrade ladder", "Fidelity ledger", "Type ramp", "Non-Latin labels"):
+    for needle in (
+        "Degrade ladder",
+        "Fidelity ledger",
+        "Type ramp",
+        "label ที่ไม่ใช่อักษรละติน",
+    ):
         if needle not in output_text:
             fail(f"output-spec.md missing section {needle!r}")
 
@@ -914,7 +919,7 @@ def check_docs() -> None:
         if int(w) % 4 or int(h) % 4:
             fail(f"viewBox preset {w}×{h} is off the 4px grid")
 
-    if "Sizing the export" not in EXPORT_REF.read_text(encoding="utf-8"):
+    if "## การกำหนดขนาดผลลัพธ์" not in EXPORT_REF.read_text(encoding="utf-8"):
         fail("export.md missing the sizing section")
 
     skill_text = SKILL.read_text(encoding="utf-8")

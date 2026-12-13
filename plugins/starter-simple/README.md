@@ -1,8 +1,8 @@
 # starter-simple
 
-Minimal Cursor plugin with rules and skills.
+เทมเพลตปลั๊กอิน Cursor แบบเรียบง่ายที่มี rules และ skills
 
-## Included
+## เนื้อหา
 
-- `rules/`: one example rule
-- `skills/code-reviewer/`: one example skill
+- `rules/`: rule ตัวอย่างหนึ่งรายการ
+- `skills/code-reviewer/`: สกิลตัวอย่างสำหรับตรวจทานโค้ด
