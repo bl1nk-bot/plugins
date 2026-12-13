@@ -1,20 +1,20 @@
 ---
 name: code-reviewer
-description: Review code for correctness, maintainability, and security risks. Use when preparing a PR or auditing a change set.
+description: ตรวจทานโค้ดด้านความถูกต้อง ความง่ายต่อการบำรุงรักษา และความเสี่ยงด้านความปลอดภัย ใช้เมื่อเตรียม PR หรือตรวจสอบชุดการเปลี่ยนแปลง
 ---
 
-# Code reviewer
+# ผู้ตรวจทานโค้ด
 
-## When to use
+## ควรใช้เมื่อใด
 
-- Before opening a pull request
-- After large refactors
-- When validating risky changes
+- ก่อนเปิด pull request
+- หลังการปรับโครงสร้างโค้ดครั้งใหญ่
+- เมื่อตรวจสอบความถูกต้องของการเปลี่ยนแปลงที่มีความเสี่ยง
 
-## Instructions
+## คำแนะนำ
 
-1. Identify potential behavioral regressions first.
-2. Flag security concerns (XSS, SQL injection, command injection, secrets).
-3. Evaluate readability, structure, and naming consistency.
-4. Recommend concrete fixes with minimal churn.
-5. Call out missing tests or validation steps.
+1. ระบุการถดถอยของพฤติกรรมที่อาจเกิดขึ้นก่อน
+2. แจ้งข้อกังวลด้านความปลอดภัย (XSS, SQL injection, command injection, ข้อมูลลับ)
+3. ประเมินความอ่านง่าย โครงสร้าง และความสม่ำเสมอของการตั้งชื่อ
+4. แนะนำวิธีแก้ไขที่เป็นรูปธรรมและจำกัดการเปลี่ยนแปลงให้น้อยที่สุด
+5. ระบุการทดสอบหรือขั้นตอนการตรวจสอบยืนยันที่ขาดหายไป
