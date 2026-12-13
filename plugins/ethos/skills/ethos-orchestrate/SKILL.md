@@ -5,6 +5,12 @@ description: >-
   กำหนดเส้นทางคำขอไปสำรวจและรวบรวมเจตนารมณ์ (ethos-explore) หรือเขียนหรือแก้ไขไฟล์ (ethos-write)
   กำหนดมาตรฐานที่ทุก sub-flow ของ ethos ต้องปฏิบัติตาม ใช้เมื่อผู้ใช้ขอให้ช่วยเขียน ETHOS.md ถามว่า Agent มี ETHOS.md หรือไม่ ขอให้อัปเดต ETHOS.md ของ Agent หรือเมื่อต้องเลือกระหว่าง sub-flow ของ ethos
 triggers:
+  - Help me write an ETHOS.md for my agent
+  - Record what my agent should do
+  - Does this repository have an ETHOS.md?
+  - Update my agent’s ETHOS.md
+  - Review my agent’s ETHOS.md
+  - What is ETHOS.md?
   - ช่วยเขียน ETHOS.md ให้ Agent ของฉัน
   - บันทึกว่า Agent ของฉันควรทำอะไร
   - Repository นี้มี ETHOS.md หรือไม่

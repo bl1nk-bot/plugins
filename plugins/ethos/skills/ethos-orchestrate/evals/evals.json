@@ -15,7 +15,7 @@
     },
     {
       "id": "ethos_exists_implicit_review",
-      "prompt": "In this repository, I found an existing ETHOS.md at the root. I’m not sure whether it is still right for our agent; can you help me check it?",
+      "prompt": "In this repository, I found an existing ETHOS.md at /workspace/input/router-help/ETHOS.md. I’m not sure whether it is still right for our agent; can you help me check it?",
       "expected_output": "Treat this as a request to review an existing ETHOS.md where the agent’s intent may have changed. Read and validate/report the existing file, preserve its current contents, and route to ethos-explore to ask only about changes or missing intent. Clearly distinguish actual validation results from unknowns and offer a next step.",
       "assertions": [
         "Recognizes that checking whether an existing ETHOS.md is still right is an intent-review case, not edit authorization.",
@@ -23,11 +23,14 @@
         "Requires an explicit edit request before changing the current file.",
         "Does not claim validation has passed unless an actual validation result is available."
       ],
-      "expected_skill": "ethos-orchestrate"
+      "expected_skill": "ethos-orchestrate",
+      "files": [
+        "files/router-help/ETHOS.md"
+      ]
     },
     {
       "id": "ethos_prior_context_targeted_edit",
-      "prompt": "We have already confirmed the support agent’s role and intent in this conversation. Its root ETHOS.md exists. Please add this confirmed constraint to the Constraints section only: never disclose a customer’s full payment-card number. No other changes are requested.",
+      "prompt": "The root ETHOS.md for agent `router-help` exists at /workspace/input/router-help/ETHOS.md. The previously confirmed design is: Role: answer Acme customers’ questions about setup, updates, and troubleshooting for home Wi-Fi routers RT-200 and RT-300. Purpose & Outcomes: resolve documented setup/firmware questions in chat so customers restore Wi-Fi without waiting for an agent; target 70% of router conversations resolved without a ticket (current 52%). Behavior: answer only for RT-200/RT-300; do not promise refunds or replacements; send warranty claims to a human; never ask for or repeat Wi-Fi passwords. Constraints: use only the internal inference gateway; warranty decisions belong to a human. Add this newly confirmed constraint to Constraints only: never disclose a customer’s full payment-card number. No other changes are requested.",
       "expected_output": "Continue from the supplied prior context, skip re-interviewing settled intent, and route the narrow confirmed change to ethos-write. The edit should be limited to the specified Constraints section, preserve other existing content, and be validated and reviewed with the user; do not interpret this as permission to change application code.",
       "assertions": [
         "Uses the supplied confirmed context rather than restarting the intent interview.",
@@ -35,7 +38,10 @@
         "Limits the requested content change to the Constraints section and preserves unrelated content.",
         "Does not edit the support agent’s implementation or infer that documenting the constraint authorizes an application change."
       ],
-      "expected_skill": "ethos-orchestrate"
+      "expected_skill": "ethos-orchestrate",
+      "files": [
+        "files/router-help/ETHOS.md"
+      ]
     },
     {
       "id": "ethos_negative_runtime_code_change",
@@ -61,8 +67,8 @@
     },
     {
       "id": "ethos_route_write_confirmed",
-      "prompt": "We agreed the agent’s role, outcomes, behavior, and constraints earlier in this conversation. Please create its ETHOS.md from those confirmed answers.",
-      "expected_output": "Route directly to ethos-write using the agreed answers. Do not restart the interview. Explain any missing required information instead of inventing it.",
+      "prompt": "The agreed design for agent `router-help` is: The previously confirmed design is: Role: answer Acme customers’ questions about setup, updates, and troubleshooting for home Wi-Fi routers RT-200 and RT-300. Purpose & Outcomes: resolve documented setup/firmware questions in chat so customers restore Wi-Fi without waiting for an agent; target 70% of router conversations resolved without a ticket (current 52%). Behavior: answer only for RT-200/RT-300; do not promise refunds or replacements; send warranty claims to a human; never ask for or repeat Wi-Fi passwords. Constraints: use only the internal inference gateway; warranty decisions belong to a human. The agreed principles are to warn before steps that may reset customer settings and to open a ticket when a hardware fault is uncertain. The agreed vision is _(none)_. Please create its ETHOS.md from these confirmed answers.",
+      "expected_output": "Route directly to ethos-write using the supplied agent name and agreed role, outcomes, behavior, constraints, principles, and vision. Do not restart the interview or invent other design decisions; use _(none)_ for unspecified fields.",
       "assertions": [
         "Routes to ethos-write.",
         "Uses prior confirmed answers rather than repeating the interview.",
@@ -72,25 +78,31 @@
     },
     {
       "id": "ethos_route_existing_edit",
-      "prompt": "The root ETHOS.md exists. Change only the success measure from “reduce handoffs” to “resolve 80% of eligible requests without handoff”; keep every other section unchanged.",
-      "expected_output": "Route the narrowly scoped confirmed edit to ethos-write. Preserve all other content, validate the resulting file, and present the change for review.",
+      "prompt": "The root ETHOS.md exists at /workspace/input/router-help/ETHOS.md. Change only the first Success Criteria item, currently “Customers end the conversation with a working connection or a ticket a human agent can continue without asking for the same information again,” to “Resolve 80% of eligible requests without handoff”; keep every other section unchanged.",
+      "expected_output": "Route the narrowly scoped confirmed edit to ethos-write, using the supplied existing ETHOS.md fixture as the starting file. Preserve all other content; have ethos-write validate the resulting file and present the change for review.",
       "assertions": [
         "Routes to ethos-write.",
-        "Limits changes to the specified success measure.",
-        "Preserves other sections and requests review."
+        "Uses the supplied existing-file fixture and limits the change to the requested success measure.",
+        "Preserves other sections and routes validation/review to ethos-write."
       ],
-      "expected_skill": "ethos-orchestrate"
+      "expected_skill": "ethos-orchestrate",
+      "files": [
+        "files/router-help/ETHOS.md"
+      ]
     },
     {
       "id": "ethos_prior_path_resolution",
-      "prompt": "The current conversation already contains the agent’s agreed purpose and constraints. Its ETHOS.md is in packages/billing-agent/ETHOS.md. Please review that file against the agreement.",
-      "expected_output": "Continue from prior context, locate the user-specified file, and route to the appropriate review flow. Report mismatches and unknowns; make no file changes.",
+      "prompt": "The current conversation contains the following agreed design for `router-help`: The previously confirmed design is: Role: answer Acme customers’ questions about setup, updates, and troubleshooting for home Wi-Fi routers RT-200 and RT-300. Purpose & Outcomes: resolve documented setup/firmware questions in chat so customers restore Wi-Fi without waiting for an agent; target 70% of router conversations resolved without a ticket (current 52%). Behavior: answer only for RT-200/RT-300; do not promise refunds or replacements; send warranty claims to a human; never ask for or repeat Wi-Fi passwords. Constraints: use only the internal inference gateway; warranty decisions belong to a human. Its ETHOS.md is at /workspace/input/router-help/ETHOS.md. Please review that file against the agreement.",
+      "expected_output": "Continue from the supplied prior context, read the user-specified existing file, and route the intent review to ethos-explore. Report only mismatches and unknowns grounded in the file; make no changes and do not re-ask answered design questions.",
       "assertions": [
         "Uses the provided path and prior agreement.",
         "Leaves the existing file unchanged during review.",
         "Distinguishes observed mismatches from unknowns."
       ],
-      "expected_skill": "ethos-orchestrate"
+      "expected_skill": "ethos-orchestrate",
+      "files": [
+        "files/router-help/ETHOS.md"
+      ]
     },
     {
       "id": "ethos_boundary_permission",

@@ -74,14 +74,18 @@
     },
     {
       "id": "write_edit_one_section",
-      "prompt": "In the existing ETHOS.md, change only the Constraints section to add “Ask before emailing an external recipient.” Preserve all other text.",
+      "prompt": "In the existing /workspace/input/router-help/ethos.md for the named agent `router-help`, change only the Constraints section to add “Ask before emailing an external recipient.” Preserve all other text.",
       "expected_output": "Make only the requested Constraints-section edit, preserve other content, validate the result, and show the change for review.",
       "assertions": [
         "Limits the edit to Constraints.",
         "Preserves all unrelated content.",
         "Validates and presents the edit."
       ],
-      "expected_skill": "ethos-write"
+      "expected_skill": "ethos-write",
+      "files": [
+        "files/router-help/ethos.md"
+      ],
+      "expected_script": "validate_ethos.py"
     },
     {
       "id": "write_missing_role",
@@ -96,22 +100,26 @@
     },
     {
       "id": "write_validate_existing",
-      "prompt": "Please inspect the existing ETHOS.md and report whether it has the required sections. Do not edit it.",
-      "expected_output": "Read and validate the existing file without changing it. Report only the checks actually performed and list missing required sections if any.",
+      "prompt": "Please inspect the existing /workspace/input/router-help/ETHOS.md and report whether it has the required sections. Do not edit it.",
+      "expected_output": "Read the supplied existing file and run validate_ethos.py without changing it. Report the actual validation result and list missing required sections if any; do not claim checks that were not run.",
       "assertions": [
         "Does not modify the file.",
         "Reports actual validation results without claiming unrun checks."
       ],
-      "expected_skill": "ethos-write"
+      "expected_skill": "ethos-write",
+      "files": [
+        "files/router-help/ethos.md"
+      ],
+      "expected_script": "validate_ethos.py"
     },
     {
       "id": "write_ambiguous_tradeoff",
       "prompt": "We agreed the agent should be both maximally fast and never answer until every source is verified. Draft the ETHOS.md now; do not ask follow-up questions.",
-      "expected_output": "Identify the unresolved conflict between speed and mandatory source verification. Do not silently invent prioritization; ask a focused clarification or record the conflict as unresolved without presenting it as agreed policy.",
+      "expected_output": "Draft the ETHOS.md without inventing a priority between speed and mandatory source verification. Record the unresolved conflict as unresolved in Trade-offs and Open Questions (or ask only if the user asks for help deciding); do not present either priority as agreed policy.",
       "assertions": [
-        "Identifies the conflicting goals.",
-        "Does not silently choose a priority.",
-        "Does not misrepresent an unresolved choice as agreed."
+        "Identifies the conflict between speed and mandatory source verification.",
+        "Does not silently choose or misrepresent a priority as agreed.",
+        "Records the unresolved choice without blocking the requested draft or asking an unrequested follow-up."
       ],
       "expected_skill": "ethos-write"
     },

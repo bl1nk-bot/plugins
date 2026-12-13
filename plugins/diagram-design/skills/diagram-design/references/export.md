@@ -79,7 +79,8 @@ python3 scripts/export_svg.py <html-file> [<out.svg>] [--system-fonts]
    import re
    import math
    import html as html_entities
-   import xml.etree.ElementTree as ET
+   from defusedxml import ElementTree as DefusedET
+   from defusedxml.common import DefusedXmlException
    from typing import Callable
 
 
@@ -176,12 +177,12 @@ python3 scripts/export_svg.py <html-file> [<out.svg>] [--system-fonts]
        # A parent's paint and opacity may be inherited independently. Converting
        # its color alpha into opacity would also change children overriding paint.
        try:
-           elements = list(ET.fromstring(svg).iter())
+           elements = list(DefusedET.fromstring(svg).iter())
            descendants = {
                index: list(element.iter())[1:]
                for index, element in enumerate(elements) if len(element)
            }
-       except ET.ParseError:
+       except (DefusedXmlException, DefusedET.ParseError):
            return svg  # The existing final XML validator supplies the public error.
        opacity_counts = {"fill-opacity": 0, "stroke-opacity": 0}
        styles = list(STYLE_BLOCK_RE.findall(svg))

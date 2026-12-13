@@ -1,12 +1,12 @@
 # เกณฑ์มาตรฐานของสกิล (Skill Benchmark): ethos-explore
 
-> Historical result: this report records a run from the date and evaluator version listed below. The skill content or evaluation inputs may have changed since then. It is not a current Tier 1, Tier 2, or Tier 3 result for this checkout.
+> Historical result only: this report records the evaluation run and evaluator version listed below. The skill content or evaluation inputs may have changed since then; none of the verdicts or tier statuses below establishes current status for this checkout.
+>
+> **Historical overall verdict (at the time of that run): PASS — publication was recommended then. This is not a current publication recommendation.**
 
-> ✅ **คำตัดสินโดยรวม: PASS — แนะนำให้เผยแพร่**
+## Historical Publication Recommendation
 
-## คำแนะนำในการเผยแพร่
-
-แนะนำให้เผยแพร่ โดยอ้างอิงจากหลักฐานการประเมินที่เสร็จสมบูรณ์ในรายงานฉบับนี้
+ในการประเมินครั้งประวัติศาสตร์นี้ ผู้ประเมินแนะนำให้เผยแพร่โดยอ้างอิงจากหลักฐานที่บันทึกไว้ในรายงาน ณ เวลานั้นเท่านั้น; ไม่ใช่คำแนะนำสำหรับ checkout ปัจจุบัน
 
 ## ข้อมูลกำกับการประเมิน (Evaluation Metadata)
 

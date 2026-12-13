@@ -92,10 +92,11 @@ def template_meta(name: str) -> tuple:
 class FakeGh:
     """Stand-in for subprocess.run that records every gh argv."""
 
-    def __init__(self, auth_ok: bool = True, issues: list | None = None, create_rc: int = 0):
+    def __init__(self, auth_ok: bool = True, issues: list | None = None, create_rc: int = 0, pages: dict | None = None):
         self.calls: list = []
         self.auth_ok = auth_ok
         self.issues = issues or []
+        self.pages = pages or {}
         self.create_rc = create_rc
         self.payloads: list = []
 
@@ -103,9 +104,11 @@ class FakeGh:
         self.calls.append((list(argv), kwargs))
         if argv[:3] == ["gh", "auth", "status"]:
             return subprocess.CompletedProcess(argv, 0 if self.auth_ok else 1, "", "not logged in")
-        if argv[:3] == ["gh", "issue", "list"]:
-            return subprocess.CompletedProcess(argv, 0, json.dumps(self.issues), "")
         if argv[:2] == ["gh", "api"]:
+            if "--input" not in argv:
+                issues = [issue for page in sorted(self.pages) for issue in self.pages[page]] if self.pages else self.issues
+                issues = [issue for issue in issues if "pull_request" not in issue]
+                return subprocess.CompletedProcess(argv, 0, json.dumps(issues), "")
             payload_path = argv[argv.index("--input") + 1]
             self.payloads.append(json.loads(Path(payload_path).read_text(encoding="utf-8")))
             out = f"https://github.com/{REPO}/issues/999\n" if self.create_rc == 0 else ""
@@ -260,17 +263,25 @@ def main() -> int:
     ])
     with fake_gh(gh):
         matches = module.find_duplicates("[Bug]: export_png crashes on the dark skin")
-    search = [call for call in gh.calls if call[0][:3] == ["gh", "issue", "list"]]
-    check("duplicate search runs one gh issue list", len(search) == 1, repr(gh.calls))
+    search = [call for call in gh.calls if call[0][:2] == ["gh", "api"] and "--input" not in call[0]]
+    check("duplicate search runs one paginated gh api request", len(search) == 1, repr(gh.calls))
     if search:
         argv, kwargs = search[0]
-        check("duplicate search targets the repo", argv[argv.index("--repo") + 1] == REPO if "--repo" in argv else False, repr(argv))
-        check("duplicate search asks only for open issues", "--state" in argv and argv[argv.index("--state") + 1] == "open", repr(argv))
-        check("duplicate search requests number,title,url", "--json" in argv and argv[argv.index("--json") + 1] == "number,title,url", repr(argv))
+        check("duplicate search targets repository issues", argv[2].startswith(f"repos/{REPO}/issues?state=open&per_page=100"), repr(argv))
+        check("duplicate search requests all pages", "--paginate" in argv and "--slurp" in argv, repr(argv))
+        check("duplicate search excludes pull requests", "pull_request == null" in argv[argv.index("--jq") + 1], repr(argv))
         check("duplicate lookup never passes title words to gh", not any(word in " ".join(argv) for word in ("export_png", "crashes")), repr(argv))
-        check("duplicate lookup has a fixed result limit", argv[argv.index("--limit") + 1] == "100", repr(argv))
         check("duplicate search explicitly disables shell", kwargs.get("shell") is False, repr(kwargs))
     check("duplicate search keeps only title matches", [m["number"] for m in matches] == [7], repr(matches))
+    # A match on a later API page must not be hidden by the first page.
+    first_page = [{"number": n, "title": f"unrelated item {n}", "url": f"https://github.com/{REPO}/issues/{n}"} for n in range(1, 101)]
+    second_page = [{"number": 101, "title": "export_png crashes again", "url": f"https://github.com/{REPO}/issues/101"}]
+    gh = FakeGh(pages={1: first_page, 2: second_page})
+    with fake_gh(gh):
+        matches = module.find_duplicates("export_png crashes")
+    calls = [call[0] for call in gh.calls if call[0][:2] == ["gh", "api"] and "--input" not in call[0]]
+    check("duplicate search uses one API pagination request", len(calls) == 1 and "--paginate" in calls[0], repr(calls))
+    check("duplicate search finds matching issue after page 1", [m["number"] for m in matches] == [101], repr(matches))
     with fake_gh(None):
         check("duplicate search without gh returns None", module.find_duplicates("anything here") is None)
 

@@ -3,7 +3,7 @@
 **วันที่:** 13 ธันวาคม 2026 · **ขอบเขต:** 8 สกิล × 10 cases = 80 paired cases
 **โมเดล:** `gpt-6-luna` — generation effort `low`, judge effort `medium`
 
-การทดสอบครบทั้ง 80 cases คะแนนเฉลี่ยรวมเมื่อให้สกิลอยู่ที่ **81.39/100** เทียบกับ **83.98/100** เมื่อไม่ให้สกิล ต่างกัน **−2.60 จุด**. คะแนนติดลบไม่ได้หมายความว่าสกิลทั้งชุดด้อยกว่า: มี 5 สกิลที่คะแนนเฉลี่ยดีขึ้น, 2 สกิลลดลง และ 1 สกิลเสมอ. ผลลบรวมถูกดึงลงมากจาก `diagram-design` ซึ่งคำสั่ง onboarding ขัดกับสิ่งที่ eval กำหนดให้ส่ง.
+ผล **pre-fix baseline** จากการทดสอบครบทั้ง 80 cases (ก่อนการแก้ไข Ethos/diagram ที่อธิบายภายหลังในรายงานนี้) มีคะแนนเฉลี่ยรวมเมื่อให้สกิลอยู่ที่ **81.39/100** เทียบกับ **83.98/100** เมื่อไม่ให้สกิล ต่างกัน **−2.60 จุด**. คะแนนติดลบไม่ได้หมายความว่าสกิลทั้งชุดด้อยกว่า: มี 5 สกิลที่คะแนนเฉลี่ยดีขึ้น, 2 สกิลลดลง และ 1 สกิลเสมอ. ผลลบรวมถูกดึงลงมากจาก `diagram-design` ซึ่งคำสั่ง onboarding ขัดกับสิ่งที่ eval กำหนดให้ส่ง.
 
 ผลนี้เป็น **การประเมิน paired แบบ prompt-only ที่จัดทำแยกขึ้น** ไม่ใช่ NVIDIA SkillEvaluator Tier 3 หรือการรับรองอย่างเป็นทางการ. สถานะ Tier 3 อย่างเป็นทางการใน [รายงานตรวจสกิลเดิม](SKILL_REVIEW_REPORT.md) ไม่เปลี่ยนแปลง.
 
@@ -68,7 +68,7 @@
 
 สำหรับ Δ คอลัมน์สุดท้าย judge ให้คะแนน control generation เดิมซ้ำพร้อมคำตอบใหม่หนึ่งครั้ง. ค่าที่ได้คือ +0.88 สำหรับ `diagram-design`, +13.21 สำหรับ `ethos-explore` และ +4.50 สำหรับ `ethos-write`. คะแนน control ที่ถูกประเมินซ้ำต่างจากคะแนนใน baseline เดิม โดยเห็นชัดในสองกรณี `ethos-explore`; จึงไม่ใช้คอลัมน์นี้แทนการเทียบคะแนน post-change กับ baseline เดิม. การทดสอบมีหนึ่งตัวอย่างต่อ case จึงยังไม่วัดความแปรปรวนของการสร้างคำตอบ.
 
-JSON ของผล targeted แยกจาก baseline อยู่ใน [ผล recheck](PAIRED_EVALUATION_POST_CHANGE.json). Usage ที่บันทึกได้รวม targeted iterations สองรอบอยู่ที่ 56 calls, 10,868 prompt tokens และ 38,938 completion tokens; ต้นทุนตาม catalog ประมาณ $0.020556 หรือ 3.083 credits. มี 3 calls จากรอบแรกที่ไม่มี usage บันทึกไว้ จึงไม่ได้รวมในยอดนี้.
+JSON ของผล targeted แยกจาก baseline อยู่ใน [ผล recheck](PAIRED_EVALUATION_POST_CHANGE.json). สำหรับ targeted iterations สองรอบ JSON บันทึก usage ของ successful calls 56 calls, 10,868 prompt tokens และ 38,938 completion tokens. มี failed calls ที่บันทึก usage อีก 6 calls (12 prompt, 12,288 completion) และ 3 calls ที่ยังไม่ทราบ usage. ดังนั้นรวม successful + failed calls ที่มี usage คือ 62 calls, 10,880 prompt tokens และ 51,226 completion tokens; ต้นทุนตาม catalog ของ usage ที่ทราบทั้งหมดประมาณ $0.026701 หรือ 4.005 credits. ยอดนี้ไม่รวม 3 unmetered calls.
 
 ## วิธีทดสอบและข้อจำกัด
 
@@ -81,9 +81,9 @@ JSON ของผล targeted แยกจาก baseline อยู่ใน [�
 
 ## Usage และต้นทุน
 
-Usage ที่ API รายงานและบันทึกไว้รวม 116 calls, 38,337 prompt tokens และ 55,098 completion tokens. คำนวณจาก live catalog ของโมเดลที่ราคา $0.10 ต่อหนึ่งล้าน input tokens และ $0.50 ต่อหนึ่งล้าน output tokens ได้ประมาณ **$0.031383 หรือ 4.707 credits**.
+Usage ที่ API รายงานและบันทึกไว้สำหรับ paired full run รวม 116 calls, 38,337 prompt tokens และ 55,098 completion tokens. คำนวณจาก live catalog ของโมเดลที่ราคา $0.10 ต่อหนึ่งล้าน input tokens และ $0.50 ต่อหนึ่งล้าน output tokens ได้ประมาณ **$0.031383 หรือ 4.707 credits**. Usage ของ failed calls ใน targeted recheck แยกรายงานในหัวข้อก่อนหน้าและไม่รวมในยอด full run นี้.
 
-มี judge request หนึ่งครั้งจาก full run แรกที่ส่งผล JSON ถูกตัดและ parse ไม่ผ่าน; runner รุ่นนั้นไม่ได้บันทึก usage ของ request ดังกล่าว. ดังนั้นตัวเลขด้านบนเป็นต้นทุนจาก usage ที่บันทึกได้ และไม่ได้รวมคำขอนั้น. แม้ request จะตั้ง `max_completion_tokens=2048` แต่ log ที่ขาดไม่รองรับการคำนวณต้นทุนจริงหรือกำหนดเพดานต้นทุนรวมอย่างน่าเชื่อถือ. การ resume แบ่ง judge เป็นชุดเล็กและใช้ผล generation ที่บันทึกแล้ว ไม่ได้สร้างคำตอบชุดเดิมซ้ำ.
+มี 6 failed generation calls ใน targeted runs ที่ส่งผล JSON ถูกตัดและ parse ไม่ผ่าน; usage ของทั้งหกถูกบันทึกและรวมใน all-metered totals ของ targeted run ข้างต้น. นอกจากนี้ยังมี 3 calls จากรอบก่อนหน้าที่ไม่มี usage บันทึกไว้ จึงไม่รวมในยอด targeted tokens/ต้นทุน. แม้ failed requests จะตั้ง `max_completion_tokens=2048` แต่ไม่สามารถใช้ค่านี้แทน usage จริงของ calls ที่ไม่มีบันทึกได้. การ resume แบ่ง judge เป็นชุดเล็กและใช้ผล generation ที่บันทึกแล้ว ไม่ได้สร้างคำตอบชุดเดิมซ้ำ.
 
 ## ไฟล์ผลดิบ
 

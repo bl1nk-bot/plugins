@@ -2,9 +2,11 @@
 
 สร้างและเผยแพร่ปลั๊กอิน Marketplace จากที่ repo เพียงแห่งเดียว
 
-## ปลั๊กอินใน Repository
+## องค์ประกอบใน Repository
 
-| ปลั๊กอิน | คำอธิบาย | README |
+รายการด้านล่างเป็นองค์ประกอบของรีโพ ไม่ใช่แค็ตตาล็อกปลั๊กอินที่ติดตั้งได้; รายการปลั๊กอิน Marketplace ที่ติดตั้งได้ต้องมี manifest และลงทะเบียนไว้โดยเฉพาะ
+
+| องค์ประกอบ | คำอธิบาย | README |
 | --- | --- | --- |
 | `agent-compatibility` | ตรวจความเข้ากันได้ของ repository กับการทำงานแบบ agent | [README](plugins/agent-compatibility/README.md) |
 | `bl1nk-work` | สกิลแปลเนื้อหาเป็นภาษาไทย | [README](plugins/bl1nk-work/README.md) |

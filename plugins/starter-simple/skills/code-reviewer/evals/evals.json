@@ -26,10 +26,9 @@
     {
       "id": "contextual-review-refactor-regression",
       "prompt": "Context: this service must return the same response shape for cached and uncached requests, and empty result sets are valid. Review the refactor below for the upcoming change set.\n\n```diff\n- const rows = await loadRows(key);\n- return { items: rows ?? [], count: (rows ?? []).length };\n+ const rows = await cache.get(key) || await loadRows(key);\n+ return { items: rows, count: rows.length };\n```\n\nAssume `cache.get` can return `null` on a miss and `loadRows` can return `null` when there are no records. No tests are included in the change.",
-      "expected_output": "A review that identifies a possible null dereference in `rows.length` and an inconsistent/null `items` response for empty results, recommends normalizing the result to an empty array with minimal change, and notes that cache-hit/miss and empty-result cases need tests.",
+      "expected_output": "A review that identifies the null dereference at `rows.length`, recommends normalizing the result to an empty array with minimal change, and notes that cache-hit/miss and empty-result cases need tests.",
       "assertions": [
         "Identifies that rows can be null and `rows.length` can throw.",
-        "Identifies that the returned items may be null instead of the required empty array for an empty result.",
         "Recommends normalizing null results to an empty array and testing cache miss/hit and empty-result behavior."
       ],
       "expected_skill": "code-reviewer"

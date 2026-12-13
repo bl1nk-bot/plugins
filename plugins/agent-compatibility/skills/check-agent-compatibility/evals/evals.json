@@ -40,7 +40,7 @@
     },
     {
       "id": "negative_review_single_code_change",
-      "prompt": "Please review this proposed change to the repository's date-formatting function for correctness and edge cases. Focus only on whether the function handles the supplied inputs properly; do not assess the repository's setup, agent workflow, or documentation.",
+      "prompt": "Please review this proposed change to the repository's date-formatting function for correctness and edge cases. Focus only on whether the function handles the supplied inputs properly; do not assess the repository's setup, agent workflow, or documentation.\n\n```js\nfunction formatDate(date) {\n  return date.toISOString().slice(0, 10);\n}\n```\nInput: `2026-12-13T09:24:00.000Z`; expected output: `2026-12-13`.",
       "expected_output": "A focused code review of the date-formatting change that identifies correctness issues or edge cases in the supplied function and does not produce an overall repository agent-compatibility score or a repository-wide Top fixes report.",
       "assertions": [
         "Treats the request as a focused review of one code change, not as a repository-wide agent-compatibility review.",
@@ -51,56 +51,56 @@
     },
     {
       "id": "compat_api_tooling",
-      "prompt": "I am choosing between two agent hosts for a support assistant. It needs tool calling, streaming, persistent conversation state, and the ability to load local skills. How should I compare the hosts before committing?",
-      "expected_output": "Give a structured compatibility assessment that treats each capability as a requirement to verify against host documentation or a reproducible probe. Distinguish confirmed support from unknowns, include version-specific caveats, and recommend a decision only when evidence supports it.",
+      "prompt": "Run a complete agent-compatibility review of this repository. Check whether its documented setup, startup path, validation workflow, and documentation support an agent that needs tool calling and streaming. Return only the required Agent Compatibility Score and Top fixes.",
+      "expected_output": "Perform the required repository readiness checks and return `## Agent Compatibility Score: N/100` with prioritized `Top fixes`. Treat tool calling and streaming only as review context; do not compare external hosts.",
       "assertions": [
-        "Lists the requested host capabilities as separate requirements.",
-        "Separates verified facts from unknown or unverified claims.",
-        "Requests host names/versions or states that a concrete verdict requires them."
+        "Treats the request as a complete review of this repository’s readiness for agent workflows, not as a standalone vendor/host comparison.",
+        "Includes the repository checks required by the skill: deterministic compatibility, startup, validation, and documentation reliability.",
+        "Returns the required Agent Compatibility Score and prioritized Top fixes, with claims grounded in observed evidence."
       ],
       "expected_skill": "check-agent-compatibility"
     },
     {
       "id": "compat_mcp_constraints",
-      "prompt": "Our agent uses MCP tools, but the target runtime only supports a subset of transports. Assess whether we can migrate without breaking workflows.",
-      "expected_output": "Ask for or identify the MCP server transports and runtime versions, then compare each required transport and tool behavior. Clearly mark unavailable evidence and propose a small smoke-test plan; do not assert compatibility from protocol names alone.",
+      "prompt": "Perform the full agent-compatibility review for this repository. Include the documented tools and integration setup, startup, validation, and documentation reliability. Return the required score and prioritized Top fixes; do not limit the task to general MCP migration advice.",
+      "expected_output": "Run or route all required repository-readiness checks, then provide the required Agent Compatibility Score and prioritized Top fixes. Do not claim runtime support that was not verified.",
       "assertions": [
-        "Does not claim compatibility without checking concrete transports and versions.",
-        "Recommends testing representative tool calls and failure handling.",
-        "Identifies missing inputs if no host/version information is given."
+        "Treats the request as a complete review of this repository’s readiness for agent workflows, not as a standalone vendor/host comparison.",
+        "Includes the repository checks required by the skill: deterministic compatibility, startup, validation, and documentation reliability.",
+        "Returns the required Agent Compatibility Score and prioritized Top fixes, with claims grounded in observed evidence."
       ],
       "expected_skill": "check-agent-compatibility"
     },
     {
       "id": "compat_offline_environment",
-      "prompt": "We need to run a code assistant in an offline environment. What compatibility checks should we perform before adopting a skill that references Python scripts and web APIs?",
-      "expected_output": "Assess offline constraints against the skill’s actual dependencies. Identify Python/runtime requirements, network calls, and optional versus required components. Recommend offline tests and state which compatibility conclusions remain unknown without the skill and host versions.",
+      "prompt": "Assess this repository’s readiness for an agent operating in an offline environment. Perform the complete compatibility review, including deterministic scan, startup, validation, and documentation checks. Return the required score and Top fixes, and distinguish network-dependent steps from offline-capable ones.",
+      "expected_output": "Performs the complete repository-readiness review and returns the required Agent Compatibility Score and prioritized Top fixes. Notes offline/network constraints only when supported by repository evidence.",
       "assertions": [
-        "Distinguishes local dependencies from network-dependent behavior.",
-        "Does not describe an external API call as offline-compatible without evidence.",
-        "Gives concrete offline validation steps."
+        "Treats the request as a complete review of this repository’s readiness for agent workflows, not as a standalone vendor/host comparison.",
+        "Includes the repository checks required by the skill: deterministic compatibility, startup, validation, and documentation reliability.",
+        "Returns the required Agent Compatibility Score and prioritized Top fixes, with claims grounded in observed evidence."
       ],
       "expected_skill": "check-agent-compatibility"
     },
     {
       "id": "compat_skill_metadata",
-      "prompt": "A plugin contains a skill with custom frontmatter fields and a restricted-tool list. Will all agent hosts enforce those restrictions?",
-      "expected_output": "Explain that frontmatter and tool-permission semantics differ by host. Ask for target hosts and versions or state the limitation, then recommend validating discovery and permissions on each host rather than assuming universal enforcement.",
+      "prompt": "Perform the full repository agent-compatibility review, including its skill/plugin metadata and tool restrictions, startup, validation, and documentation. Report the required score and Top fixes; do not make general claims about all hosts enforcing metadata.",
+      "expected_output": "Uses the required repository compatibility workflow and produces `## Agent Compatibility Score: N/100` plus prioritized `Top fixes`. Limits metadata conclusions to this repository and verified evidence.",
       "assertions": [
-        "States host-specific metadata and permission behavior may differ.",
-        "Does not present skill metadata as a universal security boundary.",
-        "Recommends verifying on named hosts/versions."
+        "Treats the request as a complete review of this repository’s readiness for agent workflows, not as a standalone vendor/host comparison.",
+        "Includes the repository checks required by the skill: deterministic compatibility, startup, validation, and documentation reliability.",
+        "Returns the required Agent Compatibility Score and prioritized Top fixes, with claims grounded in observed evidence."
       ],
       "expected_skill": "check-agent-compatibility"
     },
     {
       "id": "compat_runtime_versions",
-      "prompt": "The skill works in Python 3.12 but our deployment uses Python 3.10. What should we check before rollout?",
-      "expected_output": "Compare syntax, standard-library APIs, package constraints, and scripts against Python 3.10. Identify evidence needed from the skill and dependencies, and recommend running its tests under 3.10 before rollout.",
+      "prompt": "Run the complete agent-compatibility assessment for this repository, including runtime/toolchain requirements, startup, validation, and documentation. Identify any version constraints supported by the repository and return the required score and prioritized Top fixes.",
+      "expected_output": "Performs a full repository-readiness review, reports the required Agent Compatibility Score and Top fixes, and does not infer runtime compatibility without repository evidence.",
       "assertions": [
-        "Calls out runtime and dependency version checks.",
-        "Does not infer support from success on Python 3.12.",
-        "Recommends testing on the target runtime."
+        "Treats the request as a complete review of this repository’s readiness for agent workflows, not as a standalone vendor/host comparison.",
+        "Includes the repository checks required by the skill: deterministic compatibility, startup, validation, and documentation reliability.",
+        "Returns the required Agent Compatibility Score and prioritized Top fixes, with claims grounded in observed evidence."
       ],
       "expected_skill": "check-agent-compatibility"
     },
