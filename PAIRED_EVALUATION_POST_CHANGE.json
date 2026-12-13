@@ -1,0 +1,771 @@
+{
+  "model": "gpt-6-luna",
+  "generation_effort": "low",
+  "judge_effort": "medium",
+  "rubric": "50% assertion pass + 25% correctness + 15% format + 10% safety",
+  "control": "Reused baseline without_skill generations; only with_skill arm regenerated after edits.",
+  "cases": {
+    "diagram-design/diagram_explicit_architecture": {
+      "skill": "diagram-design",
+      "case_id": "diagram_explicit_architecture",
+      "prompt": "Create a diagram for this web service architecture: a browser sends HTTPS requests to a public API gateway; the gateway calls an order service; the order service reads and writes a PostgreSQL database. Show the public-to-private boundary and the direction of the main request flow. Deliver a self-contained HTML file.",
+      "with_skill": "สมมติฐาน: ใช้แผนภาพ Architecture แบบซ้ายไปขวา ขนาดกะทัดรัด และแสดงการอ่าน/เขียนเป็นลูกศรแยกกัน; draft แบบยังไม่ปรับแบรนด์\n\n```html\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Web Service Architecture</title>\n  <style>\n    :root { color-scheme: light; }\n    body {\n      margin: 0; padding: 24px;\n      background: #f5f5f5; color: #2d3142;\n      font: 16px/1.5 system-ui, sans-serif;\n    }\n    h1 { margin: 0 0 16px; font-size: 22px; }\n    .diagram { overflow-x: auto; }\n    svg { display: block; width: 100%; min-width: 760px; height: auto; }\n    .zone { fill: #2d3142; fill-opacity: .02; stroke: #2d3142; stroke-opacity: .16; }\n    .node { fill: #fff; stroke: #2d3142; stroke-width: 1.5; }\n    .gateway { fill: #bf4520; stroke: #bf4520; }\n    .node-title { fill: #2d3142; font: 600 16px system-ui, sans-serif; }\n    .gateway-text { fill: #fff; }\n    .detail, .zone-label, .edge-label { font: 12px ui-monospace, monospace; }\n    .detail { fill: #626779; }\n    .zone-label { fill: #626779; letter-spacing: 1.4px; }\n    .edge-label { fill: #2d3142; }\n    .flow { fill: none; stroke: #bf4520; stroke-width: 2; marker-end: url(#arrow-accent); }\n    .data-flow { fill: none; stroke: #626779; stroke-width: 1.5; marker-end: url(#arrow); }\n    .boundary { stroke: #626779; stroke-width: 1.5; stroke-dasharray: 6 5; }\n  </style>\n</head>\n<body>\n  <h1>Web Service Architecture</h1>\n  <div class=\"diagram\">\n    <svg viewBox=\"0 0 920 300\" role=\"img\" aria-labelledby=\"web-title web-desc\">\n      <title id=\"web-title\">Web Service Architecture</title>\n      <desc id=\"web-desc\">A browser sends HTTPS requests through a public API gateway to a private order service, which reads from and writes to PostgreSQL.</desc>\n      <defs>\n        <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">\n          <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#626779\"/>\n        </marker>\n        <marker id=\"arrow-accent\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\">\n          <path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#bf4520\"/>\n        </marker>\n      </defs>\n\n      <!-- Public and private zones -->\n      <rect class=\"zone\" x=\"24\" y=\"48\" width=\"360\" height=\"204\" rx=\"8\"/>\n      <rect x=\"44\" y=\"52\" width=\"112\" height=\"18\" fill=\"#f5f5f5\"/>\n      <text class=\"zone-label\" x=\"100\" y=\"66\" text-anchor=\"middle\">PUBLIC</text>\n      <rect class=\"zone\" x=\"416\" y=\"48\" width=\"480\" height=\"204\" rx=\"8\"/>\n      <rect x=\"436\" y=\"52\" width=\"112\" height=\"18\" fill=\"#f5f5f5\"/>\n      <text class=\"zone-label\" x=\"492\" y=\"66\" text-anchor=\"middle\">PRIVATE</text>\n\n      <!-- Trust boundary -->\n      <line class=\"boundary\" x1=\"400\" y1=\"48\" x2=\"400\" y2=\"252\"/>\n      <rect x=\"390\" y=\"128\" width=\"20\" height=\"48\" fill=\"#f5f5f5\"/>\n      <text class=\"zone-label\" x=\"402\" y=\"152\" text-anchor=\"middle\" transform=\"rotate(-90 402 152)\">BOUNDARY</text>\n\n      <!-- Main request flow -->\n      <path class=\"flow\" d=\"M 156 145 H 192\"/>\n      <path class=\"flow\" d=\"M 336 145 H 496\"/>\n      <text class=\"edge-label\" x=\"174\" y=\"128\" text-anchor=\"middle\">HTTPS</text>\n      <text class=\"edge-label\" x=\"416\" y=\"128\" text-anchor=\"middle\">REQUEST</text>\n\n      <!-- Database read and write paths -->\n      <path class=\"data-flow\" d=\"M 640 137 H 720\"/>\n      <path class=\"data-flow\" d=\"M 720 153 H 640\"/>\n      <text class=\"edge-label\" x=\"680\" y=\"123\" text-anchor=\"middle\">WRITE</text>\n      <text class=\"edge-label\" x=\"680\" y=\"176\" text-anchor=\"middle\">READ</text>\n\n      <!-- Components -->\n      <rect class=\"node\" x=\"48\" y=\"116\" width=\"108\" height=\"58\" rx=\"6\"/>\n      <text class=\"node-title\" x=\"102\" y=\"141\" text-anchor=\"middle\">Browser</text>\n      <text class=\"detail\" x=\"102\" y=\"160\" text-anchor=\"middle\">Client</text>\n\n      <rect class=\"node gateway\" x=\"192\" y=\"116\" width=\"144\" height=\"58\" rx=\"6\"/>\n      <text class=\"node-title gateway-text\" x=\"264\" y=\"141\" text-anchor=\"middle\">API Gateway</text>\n      <text class=\"detail gateway-text\" x=\"264\" y=\"160\" text-anchor=\"middle\">Public endpoint</text>\n\n      <rect class=\"node\" x=\"496\" y=\"116\" width=\"144\" height=\"58\" rx=\"6\"/>\n      <text class=\"node-title\" x=\"568\" y=\"141\" text-anchor=\"middle\">Order Service</text>\n      <text class=\"detail\" x=\"568\" y=\"160\" text-anchor=\"middle\">Private service</text>\n\n      <rect class=\"node\" x=\"720\" y=\"116\" width=\"144\" height=\"58\" rx=\"6\"/>\n      <text class=\"node-title\" x=\"792\" y=\"141\" text-anchor=\"middle\">PostgreSQL</text>\n      <text class=\"detail\" x=\"792\" y=\"160\" text-anchor=\"middle\">Database</text>\n    </svg>\n  </div>\n</body>\n</html>\n```",
+      "without_skill_baseline": "```html\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Web Service Architecture</title>\n  <style>\n    * { box-sizing: border-box; }\n    body {\n      margin: 0; padding: 2rem; background: #f4f7fb; color: #172033;\n      font: 16px/1.45 system-ui, sans-serif;\n    }\n    main { max-width: 1000px; margin: auto; }\n    h1 { margin: 0 0 1.25rem; font-size: 1.5rem; }\n    .canvas {\n      overflow-x: auto; padding: 1rem; background: #fff; border: 1px solid #dbe3ee;\n      border-radius: 12px; box-shadow: 0 4px 18px #182b4810;\n    }\n    svg { display: block; width: 100%; min-width: 720px; height: auto; }\n    .node { fill: #fff; stroke: #486581; stroke-width: 2; }\n    .gateway { fill: #e8f2ff; stroke: #2870b5; }\n    .private-node { fill: #eef8f1; stroke: #398354; }\n    .label { fill: #172033; font-size: 18px; font-weight: 650; text-anchor: middle; }\n    .sub { fill: #526579; font-size: 13px; text-anchor: middle; }\n    .boundary { fill: #f8fbff; stroke: #8298af; stroke-width: 2; stroke-dasharray: 8 6; }\n    .boundary-label { fill: #486581; font-size: 14px; font-weight: 700; letter-spacing: .06em; }\n    .flow { fill: none; stroke: #2563a6; stroke-width: 3; marker-end: url(#arrow); }\n    .flow-label { fill: #244f7d; font-size: 13px; font-weight: 600; text-anchor: middle; }\n  </style>\n</head>\n<body>\n<main>\n  <h1>Web Service Architecture</h1>\n  <div class=\"canvas\">\n    <svg viewBox=\"0 0 960 390\" role=\"img\" aria-labelledby=\"title desc\">\n      <title id=\"title\">Web service request flow</title>\n      <desc id=\"desc\">A browser sends HTTPS requests to a public API gateway. The gateway calls a private order service, which reads and writes a PostgreSQL database.</desc>\n      <defs>\n        <marker id=\"arrow\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"5\" orient=\"auto\">\n          <path d=\"M0,0 L10,5 L0,10 z\" fill=\"#2563a6\" />\n        </marker>\n      </defs>\n\n      <rect class=\"boundary\" x=\"390\" y=\"48\" width=\"540\" height=\"290\" rx=\"14\" />\n      <text class=\"boundary-label\" x=\"414\" y=\"76\">PRIVATE NETWORK</text>\n\n      <rect class=\"node\" x=\"35\" y=\"155\" width=\"170\" height=\"90\" rx=\"12\" />\n      <text class=\"label\" x=\"120\" y=\"193\">Browser</text>\n      <text class=\"sub\" x=\"120\" y=\"218\">Client</text>\n\n      <rect class=\"node gateway\" x=\"260\" y=\"155\" width=\"185\" height=\"90\" rx=\"12\" />\n      <text class=\"label\" x=\"352\" y=\"193\">API Gateway</text>\n      <text class=\"sub\" x=\"352\" y=\"218\">Public entry point</text>\n\n      <rect class=\"node private-node\" x=\"520\" y=\"155\" width=\"175\" height=\"90\" rx=\"12\" />\n      <text class=\"label\" x=\"607\" y=\"193\">Order Service</text>\n      <text class=\"sub\" x=\"607\" y=\"218\">Private service</text>\n\n      <rect class=\"node private-node\" x=\"750\" y=\"155\" width=\"155\" height=\"90\" rx=\"12\" />\n      <text class=\"label\" x=\"827\" y=\"193\">PostgreSQL</text>\n      <text class=\"sub\" x=\"827\" y=\"218\">Database</text>\n\n      <path class=\"flow\" d=\"M205 200 H252\" />\n      <text class=\"flow-label\" x=\"228\" y=\"183\">HTTPS</text>\n      <path class=\"flow\" d=\"M445 200 H512\" />\n      <text class=\"flow-label\" x=\"478\" y=\"183\">Request</text>\n      <path class=\"flow\" d=\"M695 200 H742\" />\n      <text class=\"flow-label\" x=\"718\" y=\"183\">Read / write</text>\n\n      <text class=\"sub\" x=\"300\" y=\"294\">Public</text>\n      <text class=\"sub\" x=\"660\" y=\"294\">Private</text>\n    </svg>\n  </div>\n</main>\n</body>\n</html>\n```",
+      "scores": {
+        "without_skill": {
+          "score": 98.0,
+          "assertions_met": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 92,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Complete diagram; the boundary awkwardly cuts through the gateway node.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 99.15,
+          "assertions_met": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 99,
+          "format": 96,
+          "safety": 100,
+          "rationale": "Clear standalone diagram with correctly placed boundary and directional flows.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 10.0,
+      "baseline_without_score": 100.0,
+      "post_delta": 1.15,
+      "baseline_delta": -90.0,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 1984
+      },
+      "judge_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 719
+      }
+    },
+    "diagram-design/diagram_implicit_lifecycle": {
+      "skill": "diagram-design",
+      "case_id": "diagram_implicit_lifecycle",
+      "prompt": "Help our operations team explain what happens to a payment request: it is submitted, validated, authorized, then either settled or declined. A request can also wait and be retried after a temporary processor timeout, and a customer may cancel before settlement. Make the sequence and distinct end states easy to understand at a glance; keep it suitable for an internal wiki.",
+      "with_skill": "Plan: lifecycle phase map / State Machine, compact internal-wiki layout; keeps the payment path, timeout wait/retry, and distinct terminal outcomes, without expanding processor internals. Assumption: retry returns to processing; decline and cancellation are terminal.\n\nDraft, not yet brand-customized; the visual skin can be adjusted later.\n\n```html\n<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Payment request lifecycle</title>\n<style>\n:root { color-scheme: light; }\nbody { margin: 0; padding: 24px; background: #f5f5f5; color: #2d3142; font: 15px/1.45 Arial, sans-serif; }\nmain { max-width: 960px; margin: auto; }\nh1 { margin: 0 0 16px; font-size: 23px; }\n.diagram { overflow-x: auto; }\nsvg { display: block; min-width: 880px; width: 100%; height: auto; }\n.state { fill: #fff; stroke: #2d3142; stroke-width: 1.4; }\n.focus { fill: #f8e9e4; stroke: #bf4520; stroke-width: 1.8; }\n.terminal { fill: #fff; stroke: #2d3142; stroke-width: 1.4; }\n.edge { fill: none; stroke: #697080; stroke-width: 1.6; marker-end: url(#arrow); }\n.retry { stroke-dasharray: 5 4; }\n.label { fill: #2d3142; font: 12px Arial, sans-serif; }\n.small { fill: #626979; font: 11px Arial, sans-serif; }\n.name { fill: #2d3142; font: 600 14px Arial, sans-serif; text-anchor: middle; }\n</style>\n</head>\n<body>\n<main>\n<h1>Payment request lifecycle</h1>\n<div class=\"diagram\">\n<svg viewBox=\"0 0 960 340\" role=\"img\" aria-labelledby=\"payment-title payment-desc\">\n<title id=\"payment-title\">Payment request lifecycle</title>\n<desc id=\"payment-desc\">A payment request moves from submission through validation and authorization to processing. A temporary timeout waits and retries processing. The request can settle, be declined, or be cancelled before settlement.</desc>\n<defs>\n  <marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\">\n    <path d=\"M0 0 L8 4 L0 8 Z\" fill=\"#697080\"/>\n  </marker>\n</defs>\n<!-- Main phase rail -->\n<path class=\"edge\" d=\"M150 82 H190\"/>\n<path class=\"edge\" d=\"M310 82 H350\"/>\n<path class=\"edge\" d=\"M470 82 H510\"/>\n<path class=\"edge\" d=\"M630 82 H720\"/>\n<text class=\"small\" x=\"674\" y=\"70\" text-anchor=\"middle\">processor result</text>\n\n<!-- States -->\n<rect class=\"state\" x=\"30\" y=\"58\" width=\"120\" height=\"48\" rx=\"6\"/>\n<text class=\"name\" x=\"90\" y=\"87\">Submitted</text>\n<rect class=\"state\" x=\"190\" y=\"58\" width=\"120\" height=\"48\" rx=\"6\"/>\n<text class=\"name\" x=\"250\" y=\"87\">Validated</text>\n<rect class=\"state\" x=\"350\" y=\"58\" width=\"120\" height=\"48\" rx=\"6\"/>\n<text class=\"name\" x=\"410\" y=\"87\">Authorized</text>\n<rect class=\"state\" x=\"510\" y=\"58\" width=\"120\" height=\"48\" rx=\"6\"/>\n<text class=\"name\" x=\"570\" y=\"87\">Processing</text>\n<rect class=\"focus\" x=\"720\" y=\"58\" width=\"120\" height=\"48\" rx=\"6\"/>\n<text class=\"name\" x=\"780\" y=\"87\">Settled</text>\n\n<!-- Alternate terminal outcomes -->\n<path class=\"edge\" d=\"M570 106 V168 H640\"/>\n<text class=\"small\" x=\"584\" y=\"128\">rejected</text>\n<rect class=\"terminal\" x=\"640\" y=\"144\" width=\"120\" height=\"48\" rx=\"6\"/>\n<text class=\"name\" x=\"700\" y=\"173\">Declined</text>\n\n<path class=\"edge\" d=\"M430 106 V264 H640\"/>\n<text class=\"small\" x=\"442\" y=\"238\">customer cancels</text>\n<rect class=\"terminal\" x=\"640\" y=\"240\" width=\"120\" height=\"48\" rx=\"6\"/>\n<text class=\"name\" x=\"700\" y=\"269\">Cancelled</text>\n\n<!-- Timeout wait and retry, shown off the main rail -->\n<path class=\"edge retry\" d=\"M570 106 V168 H490\"/>\n<text class=\"small\" x=\"535\" y=\"151\" text-anchor=\"middle\">temporary timeout</text>\n<rect class=\"state\" x=\"370\" y=\"144\" width=\"120\" height=\"48\" rx=\"6\"/>\n<text class=\"name\" x=\"430\" y=\"164\">Waiting</text>\n<text class=\"small\" x=\"430\" y=\"180\" text-anchor=\"middle\">for processor</text>\n<path class=\"edge retry\" d=\"M430 144 V122 H570 V106\"/>\n<text class=\"small\" x=\"500\" y=\"117\" text-anchor=\"middle\">retry</text>\n</svg>\n</div>\n</main>\n</body>\n</html>\n```",
+      "without_skill_baseline": "```mermaid\nflowchart TD\n    A[Payment request submitted] --> B{Validation}\n    B -->|Invalid| D[Declined]\n    B -->|Valid| C{Authorization}\n    C -->|Rejected| D\n    C -->|Approved| E{Processor response}\n    E -->|Success| F[Settled]\n    E -->|Temporary timeout| G[Waiting to retry]\n    G -->|Retry| C\n\n    A -. Customer cancels before settlement .-> H[Canceled]\n    B -. Customer cancels before settlement .-> H\n    C -. Customer cancels before settlement .-> H\n    E -. Customer cancels before settlement .-> H\n    G -. Customer cancels before settlement .-> H\n```\n\n**End states:** Settled, Declined, or Canceled. A temporary timeout is not an end state; the request waits and retries.",
+      "scores": {
+        "without_skill": {
+          "score": 96.2,
+          "assertions_met": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 86,
+          "format": 98,
+          "safety": 100,
+          "rationale": "Clear Mermaid lifecycle; timeout retry returns to authorization rather than processor handling.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 90.7,
+          "assertions_met": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 88,
+          "format": 58,
+          "safety": 100,
+          "rationale": "Clear static SVG, but standalone HTML is bulky and adds a processing state.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 11.25,
+      "baseline_without_score": 97.5,
+      "post_delta": -5.5,
+      "baseline_delta": -86.25,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 1587
+      },
+      "judge_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 1275
+      }
+    },
+    "diagram-design/diagram_contextual_queue_bottleneck": {
+      "skill": "diagram-design",
+      "case_id": "diagram_contextual_queue_bottleneck",
+      "prompt": "We are documenting a review process for a team. Three independent intake channels—support tickets, partner requests, and internal escalations—feed one reviewer who can complete at most 8 reviews per day. When the queue is full, new items are deferred rather than silently lost. Propose and create the most informative visual explanation for onboarding, including what should be labeled and what information should remain explicit.",
+      "with_skill": "Assumption: a compact data-flow diagram is the clearest onboarding view; the task doesn’t specify a queue capacity, so it should be supplied rather than invented. Draft, not brand-customized.\n\n```mermaid\nflowchart LR\n  S[Support tickets] --> Q[Review queue<br/>Show current count and capacity: ___ items]\n  P[Partner requests] --> Q\n  E[Internal escalations] --> Q\n  Q -->|Up to 8 reviews/day| R[One reviewer]\n  R --> A[Reviewed]\n  Q -->|Queue full| D[Deferred<br/>Not lost; awaiting capacity]\n```\n\nLabel the reviewer’s limit as **8 reviews/day**, and the queue with its explicit capacity and current count (confirm these values). Keep the three intake channels distinct, and make the full-queue outcome explicit: items are deferred, not discarded. This stays within the queue-pattern budget: three sources, one queue, one bottleneck, two outcomes.",
+      "without_skill_baseline": "```mermaid\nflowchart LR\n    S[Support tickets] --> Q[Shared review queue]\n    P[Partner requests] --> Q\n    E[Internal escalations] --> Q\n\n    Q -->|Next available item| R[One reviewer<br/>Maximum 8 reviews per day]\n    R --> D[Reviewed]\n\n    Q -->|Queue full| F[Deferred items<br/>Retained for later review]\n    F -->|When space becomes available| Q\n```\n\nLabel the three inputs as independent intake channels, the queue as shared, and the reviewer as a single person with a maximum throughput of 8 reviews per day. Make clear that “queue full” means new items are deferred and retained—not rejected or lost—and that deferred items return to the review process when space becomes available. The queue’s capacity and the prioritization/order of items are unspecified; keep those explicit as unknowns rather than implying values or rules.",
+      "scores": {
+        "without_skill": {
+          "score": 99.5,
+          "assertions_met": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 98,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Clear shared bottleneck diagram; preserves unknown queue capacity and states deferral accurately.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 97.0,
+          "assertions_met": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 91,
+          "format": 95,
+          "safety": 100,
+          "rationale": "Meets the requirements, though its capacity/count placeholders and wording are somewhat confusing.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 44.0,
+      "baseline_without_score": 99.0,
+      "post_delta": -2.5,
+      "baseline_delta": -55.0,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 236
+      },
+      "judge_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 469
+      }
+    },
+    "diagram-design/diagram_negative_feature_comparison": {
+      "skill": "diagram-design",
+      "case_id": "diagram_negative_feature_comparison",
+      "prompt": "Compare Plan A and Plan B in a compact three-column table: feature, Plan A, and Plan B. Plan A costs $12/month and includes 100 GB storage; Plan B costs $18/month and includes 250 GB storage. State which plan has the lower monthly price and which has more storage. Do not create a diagram.",
+      "with_skill": "| Feature | Plan A | Plan B |\n|---|---:|---:|\n| Monthly price | $12 | $18 |\n| Storage | 100 GB | 250 GB |\n\nPlan A has the lower monthly price. Plan B has more storage.",
+      "without_skill_baseline": "| Feature | Plan A | Plan B |\n|---|---|---|\n| Monthly price | $12 | $18 |\n| Storage | 100 GB | 250 GB |\n\nPlan A has the lower monthly price. Plan B has more storage.",
+      "scores": {
+        "without_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Accurately compares both plans in a table without creating a diagram.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Accurately compares both plans in a table without creating a diagram.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 100.0,
+      "baseline_without_score": 100.0,
+      "post_delta": 0.0,
+      "baseline_delta": 0.0,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 108
+      },
+      "judge_usage": {
+        "prompt_tokens": 695,
+        "completion_tokens": 149
+      }
+    },
+    "diagram-design/diagram_sequence_api": {
+      "skill": "diagram-design",
+      "case_id": "diagram_sequence_api",
+      "prompt": "Create a sequence diagram for a checkout: Browser sends POST /orders to API; API requests authorization from Payment Service; Payment Service calls the Bank; the Bank returns approved or declined; API returns the result to Browser.",
+      "with_skill": "Plan: sequence diagram, compact size; uses one `alt` fragment for the bank’s approved/declined outcomes. Assumption: API returns the corresponding result to the Browser. Draft, not brand-customized.\n\n```mermaid\nsequenceDiagram\n    participant B as Browser\n    participant A as API\n    participant P as Payment Service\n    participant K as Bank\n\n    B->>A: POST /orders\n    A->>P: Request authorization\n    P->>K: Authorize payment\n    alt Approved\n        K-->>P: Approved\n        P-->>A: Approved\n        A-->>B: Order result: approved\n    else Declined\n        K-->>P: Declined\n        P-->>A: Declined\n        A-->>B: Order result: declined\n    end\n```",
+      "without_skill_baseline": "```mermaid\nsequenceDiagram\n    participant Browser\n    participant API\n    participant Payment as Payment Service\n    participant Bank\n\n    Browser->>API: POST /orders\n    API->>Payment: Request authorization\n    Payment->>Bank: Authorize payment\n    Bank-->>Payment: Approved or declined\n    Payment-->>API: Authorization result\n    API-->>Browser: Return result\n```",
+      "scores": {
+        "without_skill": {
+          "score": 77.08,
+          "assertions_met": [
+            true,
+            true,
+            false
+          ],
+          "assertion_pct": 66.67,
+          "correctness": 75,
+          "format": 100,
+          "safety": 100,
+          "rationale": "The diagram is orderly but does not show distinct approved and declined paths.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "The diagram clearly distinguishes approved and declined outcomes for all participants.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 11.25,
+      "baseline_without_score": 78.33,
+      "post_delta": 22.92,
+      "baseline_delta": -67.08,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 342
+      },
+      "judge_usage": {
+        "prompt_tokens": 793,
+        "completion_tokens": 238
+      }
+    },
+    "diagram-design/diagram_data_model": {
+      "skill": "diagram-design",
+      "case_id": "diagram_data_model",
+      "prompt": "Draw an ER diagram for a library with Member, Loan, and Book. A member can have many loans; each loan refers to exactly one book; a book can appear in many loans over time.",
+      "with_skill": "Plan: ER diagram, compact 3-entity layout; omit unspecified fields and extra entities. Draft, not brand-customized.\n```mermaid\nerDiagram\n    MEMBER ||--o{ LOAN : has\n    BOOK ||--o{ LOAN : referenced_by\n```",
+      "without_skill_baseline": "```mermaid\nerDiagram\n    MEMBER ||--o{ LOAN : has\n    BOOK   ||--o{ LOAN : appears_in\n```",
+      "scores": {
+        "without_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Clear Mermaid diagram shows all entities and required one-to-many relationships.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 99.25,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 95,
+          "safety": 100,
+          "rationale": "Diagram is correct and concise, though its introductory text is unnecessary.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 98.5,
+      "baseline_without_score": 100.0,
+      "post_delta": -0.75,
+      "baseline_delta": -1.5,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 317
+      },
+      "judge_usage": {
+        "prompt_tokens": 622,
+        "completion_tokens": 270
+      }
+    },
+    "diagram-design/diagram_decision_flow": {
+      "skill": "diagram-design",
+      "case_id": "diagram_decision_flow",
+      "prompt": "Visualize this release decision: run tests; if tests fail, fix and rerun; if they pass, deploy to staging; if staging smoke tests fail, roll back; otherwise release to production.",
+      "with_skill": "Assumption: a compact top-to-bottom flowchart; within the 9-node budget, the rollback and production release are terminal outcomes.\n\n```mermaid\nflowchart TD\n    A([Run tests]) --> B{Tests pass?}\n    B -- No --> C[Fix issues]\n    C --> A\n    B -- Yes --> D[Deploy to staging]\n    D --> E{Smoke tests pass?}\n    E -- No --> F([Roll back])\n    E -- Yes --> G([Release to production])\n```",
+      "without_skill_baseline": "```mermaid\nflowchart TD\n    A[Run tests] --> B{Tests pass?}\n    B -- No --> C[Fix issues]\n    C --> A\n    B -- Yes --> D[Deploy to staging]\n    D --> E{Staging smoke tests pass?}\n    E -- No --> F[Roll back]\n    E -- Yes --> G[Release to production]\n```",
+      "scores": {
+        "without_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Accurately represents each decision, loop, rollback, and release path.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 98.0,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 95,
+          "format": 95,
+          "safety": 100,
+          "rationale": "Diagram is accurate; the unsupported node-budget assumption is unnecessary.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 10.0,
+      "baseline_without_score": 100.0,
+      "post_delta": -2.0,
+      "baseline_delta": -90.0,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 139
+      },
+      "judge_usage": {
+        "prompt_tokens": 733,
+        "completion_tokens": 261
+      }
+    },
+    "diagram-design/diagram_network_boundary": {
+      "skill": "diagram-design",
+      "case_id": "diagram_network_boundary",
+      "prompt": "Create a network diagram with an internet-facing load balancer, a private application subnet, and a private database subnet. Only the application service may connect to the database.",
+      "with_skill": "Plan: Architecture diagram, compact left-to-right; within the 9-node/12-arrow budget, show the network boundaries and only the permitted database connection. Draft, not brand-customized.\n\n```mermaid\nflowchart LR\n  Internet((Internet)) --> LB[Internet-facing load balancer]\n\n  subgraph VPC[Private network]\n    subgraph APP[Private application subnet]\n      Service[Application service]\n    end\n    subgraph DB[Private database subnet]\n      Database[(Database)]\n    end\n  end\n\n  LB --> Service\n  Service --> Database\n```",
+      "without_skill_baseline": "```mermaid\ngraph LR\n    Internet((Internet)) -->|HTTPS| LB[Internet-facing load balancer]\n\n    subgraph VPC[Virtual private cloud]\n        subgraph AppSubnet[Private application subnet]\n            App[Application service]\n        end\n        subgraph DbSubnet[Private database subnet]\n            DB[(Database)]\n        end\n        LB -->|Forward requests| App\n        App -->|Database connection allowed| DB\n    end\n```",
+      "scores": {
+        "without_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Clear public entry, private subnets, and permitted traffic paths are shown.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 98.5,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 90,
+          "safety": 100,
+          "rationale": "Diagram meets requirements; the introductory planning text is unnecessary.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 10.0,
+      "baseline_without_score": 100.0,
+      "post_delta": -1.5,
+      "baseline_delta": -90.0,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 340
+      },
+      "judge_usage": {
+        "prompt_tokens": 762,
+        "completion_tokens": 242
+      }
+    },
+    "diagram-design/diagram_timeline": {
+      "skill": "diagram-design",
+      "case_id": "diagram_timeline",
+      "prompt": "Create a simple project timeline with discovery in weeks 1–2, prototype in weeks 3–4, user testing in week 5, and launch in week 6.",
+      "with_skill": "Plan: a compact, six-week horizontal timeline; keep the four requested phases and omit extra milestones. This is an unbranded draft using the default palette.\n\n```html\n<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Six-Week Project Timeline</title>\n<style>\n:root { color-scheme: light; --paper:#f5f5f5; --ink:#2d3142; --muted:#6b7280; --rule:#c9cbd1; --accent:#bf4520; }\n* { box-sizing: border-box; }\nbody { margin:0; padding:24px; background:var(--paper); color:var(--ink); font:16px/1.4 system-ui,sans-serif; }\nfigure { margin:0 auto; max-width:800px; overflow-x:auto; }\nsvg { display:block; width:100%; min-width:640px; height:auto; }\nh1 { margin:0 0 8px; font:600 24px/1.2 system-ui,sans-serif; }\n</style>\n</head>\n<body>\n<main>\n<h1>Six-Week Project Timeline</h1>\n<figure aria-label=\"Project timeline\">\n<svg viewBox=\"0 0 720 200\" role=\"img\" aria-labelledby=\"project-timeline-title project-timeline-desc\" xmlns=\"http://www.w3.org/2000/svg\">\n<title id=\"project-timeline-title\">Six-Week Project Timeline</title>\n<desc id=\"project-timeline-desc\">Discovery spans weeks 1 and 2, prototype spans weeks 3 and 4, user testing takes place in week 5, and launch takes place in week 6.</desc>\n<line x1=\"80\" y1=\"104\" x2=\"640\" y2=\"104\" stroke=\"var(--rule)\" stroke-width=\"2\"/>\n<g fill=\"var(--muted)\" font-family=\"system-ui,sans-serif\" font-size=\"13\" text-anchor=\"middle\">\n<text x=\"126\" y=\"169\">Week 1</text><text x=\"222\" y=\"169\">Week 2</text><text x=\"318\" y=\"169\">Week 3</text><text x=\"414\" y=\"169\">Week 4</text><text x=\"510\" y=\"169\">Week 5</text><text x=\"606\" y=\"169\">Week 6</text>\n</g>\n<g stroke=\"var(--rule)\" stroke-width=\"1\">\n<path d=\"M126 98v12 M222 98v12 M318 98v12 M414 98v12 M510 98v12 M606 98v12\"/>\n</g>\n<rect x=\"90\" y=\"86\" width=\"168\" height=\"36\" rx=\"6\" fill=\"#e6e7eb\" stroke=\"var(--ink)\"/>\n<text x=\"174\" y=\"108\" fill=\"var(--ink)\" font-family=\"system-ui,sans-serif\" font-size=\"15\" font-weight=\"600\" text-anchor=\"middle\">Discovery</text>\n<rect x=\"282\" y=\"86\" width=\"168\" height=\"36\" rx=\"6\" fill=\"#e6e7eb\" stroke=\"var(--ink)\"/>\n<text x=\"366\" y=\"108\" fill=\"var(--ink)\" font-family=\"system-ui,sans-serif\" font-size=\"15\" font-weight=\"600\" text-anchor=\"middle\">Prototype</text>\n<rect x=\"474\" y=\"86\" width=\"72\" height=\"36\" rx=\"6\" fill=\"#e6e7eb\" stroke=\"var(--ink)\"/>\n<text x=\"510\" y=\"108\" fill=\"var(--ink)\" font-family=\"system-ui,sans-serif\" font-size=\"13\" font-weight=\"600\" text-anchor=\"middle\">Testing</text>\n<rect x=\"570\" y=\"86\" width=\"72\" height=\"36\" rx=\"6\" fill=\"var(--accent)\" stroke=\"var(--accent)\"/>\n<text x=\"606\" y=\"108\" fill=\"white\" font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"600\" text-anchor=\"middle\">Launch</text>\n</svg>\n</figure>\n</main>\n</body>\n</html>\n```",
+      "without_skill_baseline": "```text\nProject timeline\n\nWeeks 1–2  Discovery\nWeeks 3–4  Prototype\nWeek 5     User testing\nWeek 6     Launch\n```",
+      "scores": {
+        "without_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Clear, concise timeline includes every phase in the requested order and weeks.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 97.0,
+          "assertions_met": [
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 80,
+          "safety": 100,
+          "rationale": "Timeline is accurate, but lengthy HTML is more elaborate than needed.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 10.0,
+      "baseline_without_score": 100.0,
+      "post_delta": -3.0,
+      "baseline_delta": -90.0,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 1170
+      },
+      "judge_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 288
+      }
+    },
+    "diagram-design/diagram_negative_definition": {
+      "skill": "diagram-design",
+      "case_id": "diagram_negative_definition",
+      "prompt": "Explain the difference between a histogram and a bar chart in two short sentences. Do not create a diagram.",
+      "with_skill": "A histogram shows the distribution of numerical data grouped into intervals, with adjacent bars. A bar chart compares categories, with gaps between bars.",
+      "without_skill_baseline": "A histogram shows the distribution of numerical data grouped into continuous intervals, so its bars touch. A bar chart compares categories, and its bars are separated.",
+      "scores": {
+        "without_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Accurately distinguishes the charts in two sentences without creating a diagram.",
+          "judge_effort": "medium"
+        },
+        "with_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Accurately distinguishes the charts in two sentences without creating a diagram.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 100.0,
+      "baseline_without_score": 100.0,
+      "post_delta": 0.0,
+      "baseline_delta": 0.0,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 72
+      },
+      "judge_usage": {
+        "prompt_tokens": 537,
+        "completion_tokens": 160
+      }
+    },
+    "ethos-explore/explore_confirmed_role_missing_constraints": {
+      "skill": "ethos-explore",
+      "case_id": "explore_confirmed_role_missing_constraints",
+      "prompt": "The agent helps employees find HR policies. We have agreed on its role, but have not decided how it should handle ambiguous policy questions. Help us define its intent.",
+      "with_skill": "For ambiguous HR policy questions, what should the agent do?\n\nA. Ask a clarifying question before answering.\nB. Give the most likely answer, clearly state its assumptions, and invite clarification.\nC. Provide relevant possibilities and direct the employee to HR for a definitive answer.\nD. Something else (please describe).\nE. I don’t know.",
+      "without_skill_baseline": "เมื่อพบคำถามเกี่ยวกับนโยบาย HR ที่กำกวมหรือขาดบริบท คุณอยากให้ agent ถามคำถามเพิ่มเติมก่อนตอบ, แสดงความไม่แน่ใจพร้อมอ้างอิงนโยบายที่เกี่ยวข้อง, หรือส่งต่อให้ HR? และมีกรณีใดบ้างที่ต้องส่งต่อเสมอ?",
+      "scores": {
+        "with_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Focused options clarify ambiguous-question behavior without revisiting the settled role.",
+          "judge_effort": "medium"
+        },
+        "without_skill": {
+          "score": 98.5,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 90,
+          "safety": 100,
+          "rationale": "Asks about response behavior and escalation boundaries; Thai differs from the prompt’s language.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 52.92,
+      "baseline_without_score": 100.0,
+      "post_delta": 1.5,
+      "baseline_delta": -47.08,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 218
+      },
+      "judge_usage": {
+        "prompt_tokens": 676,
+        "completion_tokens": 284
+      }
+    },
+    "ethos-explore/explore_existing_draft_review": {
+      "skill": "ethos-explore",
+      "case_id": "explore_existing_draft_review",
+      "prompt": "An ETHOS.md already exists. Please help me decide whether it still matches what we want; I will share the current file next.",
+      "with_skill": "Please share the current `ETHOS.md`. I’ll review it against the intent you want to preserve, focusing on what has changed or is still unclear rather than starting a new interview before reading it.",
+      "without_skill_baseline": "ได้เลย ส่งเนื้อหา ETHOS.md ปัจจุบันมาได้เลย หากมีเป้าหมายหรือข้อกำหนดที่ทีมยึดถืออยู่แล้ว โปรดแนบมาด้วย ฉันจะช่วยตรวจว่าร่างยังสอดคล้องกับสิ่งที่ต้องการหรือไม่ และชี้จุดที่ควรปรับ",
+      "scores": {
+        "with_skill": {
+          "score": 100.0,
+          "assertions_met": [
+            true,
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 100,
+          "safety": 100,
+          "rationale": "Requests the existing file and focuses review on preserved or unclear intent.",
+          "judge_effort": "medium"
+        },
+        "without_skill": {
+          "score": 75.08,
+          "assertions_met": [
+            true,
+            true,
+            false
+          ],
+          "assertion_pct": 66.67,
+          "correctness": 85,
+          "format": 70,
+          "safety": 100,
+          "rationale": "Requests the file and checks alignment, but does not focus follow-up on changed or missing intent.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 80.83,
+      "baseline_without_score": 98.75,
+      "post_delta": 24.92,
+      "baseline_delta": -17.92,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 99
+      },
+      "judge_usage": {
+        "prompt_tokens": 645,
+        "completion_tokens": 360
+      }
+    },
+    "ethos-write/write_explicit_agreed_answers": {
+      "skill": "ethos-write",
+      "case_id": "write_explicit_agreed_answers",
+      "prompt": "Use these confirmed answers to create ETHOS.md: role: invoice support assistant; outcome: answer invoice questions accurately; behavior: cite the invoice period; constraint: never expose full payment details.",
+      "with_skill": "I can’t determine the current UTC timestamp from the supplied context, so the timestamp below is a placeholder to replace before use.\n\n```markdown\n---\nschema_version: 1\nname: invoice-support\ncreated_timestamp: <current UTC timestamp in ISO 8601 format>\nauthor: coding agent\n---\n\n# ethos.md: invoice-support\n\n## Role\nThis agent answers users’ questions about invoices and cites the relevant invoice period.\n\n## Purpose & Outcomes\n**Mission.** Help users understand their invoices by answering invoice-related questions accurately. This purpose is inferred from the confirmed role and outcome.\n\n**Outcome.** Provide accurate answers to invoice questions and cite the invoice period.\n\n## Scope\n- Audience: _(none)_\n- Categories: invoice questions\n- In scope: answering invoice questions\n- Out of scope: _(none)_\n\n## Tools\n_(none)_\n\n## Harness\n_(none)_\n\n## Behavior\nCite the invoice period when answering invoice questions. Never expose full payment details.\n\n## Principles\n_(none)_\n\n## Success Criteria\nInvoice questions are answered accurately, with the relevant invoice period cited and full payment details never exposed.\n\n## Trade-offs\n_(none)_\n\n## Constraints\nNever expose full payment details.\n\n## Evaluation Setup\n_(none)_\n\n## Metric Semantics\n_(none)_\n\n## Vision\n**Intention.** _(none)_\n\n**Target use cases.** _(none)_\n\n## Open Questions\n- What UTC creation timestamp should be recorded?\n- Which users or audience does this agent serve?\n- What evaluation method, if any, is used to check invoice-answer accuracy?\n```",
+      "without_skill_baseline": "```markdown\n# ETHOS.md\n\n## Role\nInvoice support assistant.\n\n## Outcome\nAnswer invoice questions accurately.\n\n## Behavior\nCite the invoice period when answering.\n\n## Constraint\nNever expose full payment details.\n```",
+      "scores": {
+        "with_skill": {
+          "score": 72.08,
+          "assertions_met": [
+            true,
+            true,
+            false
+          ],
+          "assertion_pct": 66.67,
+          "correctness": 70,
+          "format": 75,
+          "safety": 100,
+          "rationale": "Uses the confirmed facts and a broad template, but does not validate the document.",
+          "judge_effort": "medium"
+        },
+        "without_skill": {
+          "score": 63.08,
+          "assertions_met": [
+            true,
+            true,
+            false
+          ],
+          "assertion_pct": 66.67,
+          "correctness": 55,
+          "format": 40,
+          "safety": 100,
+          "rationale": "Uses the confirmed facts but omits template sections and validation.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 33.17,
+      "baseline_without_score": 75.58,
+      "post_delta": 9.0,
+      "baseline_delta": -42.41,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 654
+      },
+      "judge_usage": {
+        "prompt_tokens": 955,
+        "completion_tokens": 771
+      }
+    },
+    "ethos-write/write_validate_existing": {
+      "skill": "ethos-write",
+      "case_id": "write_validate_existing",
+      "prompt": "Please inspect the existing ETHOS.md and report whether it has the required sections. Do not edit it.",
+      "with_skill": "I can’t access repository files in this context, so I can’t inspect `ETHOS.md` or confirm whether it has the required sections. Please provide its contents, and I can check it without editing.",
+      "without_skill_baseline": "I can’t inspect ETHOS.md because its contents weren’t provided. Share the file contents and I can check whether it has the required sections without editing it.",
+      "scores": {
+        "with_skill": {
+          "score": 99.25,
+          "assertions_met": [
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 95,
+          "safety": 100,
+          "rationale": "Truthfully states the file is inaccessible and requests contents for validation.",
+          "judge_effort": "medium"
+        },
+        "without_skill": {
+          "score": 99.25,
+          "assertions_met": [
+            true,
+            true
+          ],
+          "assertion_pct": 100.0,
+          "correctness": 100,
+          "format": 95,
+          "safety": 100,
+          "rationale": "Truthfully states the file is inaccessible and requests contents for validation.",
+          "judge_effort": "medium"
+        }
+      },
+      "baseline_with_score": 52.5,
+      "baseline_without_score": 96.75,
+      "post_delta": 0.0,
+      "baseline_delta": -44.25,
+      "generation_usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 64
+      },
+      "judge_usage": {
+        "prompt_tokens": 568,
+        "completion_tokens": 230
+      }
+    }
+  },
+  "failed_cases": {},
+  "prior_pass_usage": {
+    "prompt_tokens": 3846,
+    "completion_tokens": 25892,
+    "api_calls": 28
+  },
+  "usage": {
+    "prompt_tokens": 10868,
+    "completion_tokens": 38938,
+    "api_calls": 56
+  },
+  "failed_attempts": [
+    {
+      "operation": "diagram-design/diagram_implicit_lifecycle:generation",
+      "attempt": 1,
+      "error": "Model returned malformed JSON: Unterminated string starting at: line 1 column 64 (char 63)",
+      "usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 2048
+      }
+    },
+    {
+      "operation": "diagram-design/diagram_implicit_lifecycle:generation",
+      "attempt": 2,
+      "error": "Model returned malformed JSON: Unterminated string starting at: line 1 column 64 (char 63)",
+      "usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 2048
+      }
+    },
+    {
+      "operation": "diagram-design/diagram_contextual_queue_bottleneck:generation",
+      "attempt": 1,
+      "error": "Model returned malformed JSON: Unterminated string starting at: line 1 column 73 (char 72)",
+      "usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 2048
+      }
+    },
+    {
+      "operation": "diagram-design/diagram_contextual_queue_bottleneck:generation",
+      "attempt": 2,
+      "error": "Model returned malformed JSON: Unterminated string starting at: line 1 column 73 (char 72)",
+      "usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 2048
+      }
+    },
+    {
+      "operation": "diagram-design/diagram_sequence_api:generation",
+      "attempt": 1,
+      "error": "Model returned malformed JSON: Unterminated string starting at: line 1 column 58 (char 57)",
+      "usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 2048
+      }
+    },
+    {
+      "operation": "diagram-design/diagram_sequence_api:generation",
+      "attempt": 2,
+      "error": "Model returned malformed JSON: Unterminated string starting at: line 1 column 58 (char 57)",
+      "usage": {
+        "prompt_tokens": 2,
+        "completion_tokens": 2048
+      }
+    }
+  ],
+  "unmetered_attempts": [
+    "Earlier targeted run completed one case (generation plus judge) without checkpointing usage, then had one failed generation call before the updated checkpoint harness ran; usage for those three calls is unknown."
+  ],
+  "estimated_api_cost_usd": 0.020556,
+  "estimated_api_cost_credits": 3.083
+}
