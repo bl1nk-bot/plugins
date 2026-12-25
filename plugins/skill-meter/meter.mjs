@@ -22,6 +22,7 @@ const guide = (name, description) => ({ uri: `skill-meter://guides/${name}`, nam
 const GUIDES = [
   guide('setup', 'Read to install or configure skill-meter.'),
   guide('network', 'Read when a skill-meter server or tool fails to connect or a host is blocked.'),
+  guide('graph', 'Read to create or check the LaunchDarkly agent graph and configs.'),
   guide('use', 'Read before judging turns, using past misses or sending to LaunchDarkly.'),
 ]
 const set = value => (value && !value.startsWith('${') ? value : '')
@@ -49,4 +50,4 @@ serve(TOOLS, async (name, args) => {
   if (name !== 'send_turn') throw new Error(`unknown tool ${name}`)
   if (!args.clientSideId) throw new Error('send_turn needs clientSideId: call LaunchDarkly get-environment first.')
   return send({ ...args, clientId: args.clientSideId })
-}, [BOARD, ...GUIDES], 'skill-meter guides are resources: skill-meter://guides/setup, /network (a host is blocked or a server fails), /use. Read the matching one before acting.')
+}, [BOARD, ...GUIDES], 'skill-meter guides are resources: skill-meter://guides/setup, /network (a host is blocked or a server fails), /graph (LaunchDarkly configs), /use. Read the matching one before acting.')

@@ -43,9 +43,11 @@ login MCP `LaunchDarkly` แล้วตั้ง `ld_project` เทิร์�
 
 ไม่ต้องใส่ key หรือ ID ปลั๊กอินอ่านจากบัญชีที่ login
 
+ถ้าตั้ง `ld_project` evaluator จะอ่านคำสั่งจาก config `skill-meter-evaluator` ซึ่งอยู่ใน graph `skill-meter` (วิธีสร้าง: `guides/graph.md`)
+
 ## คู่มือให้เอเจนต์
 
-MCP `meter` มี resources `skill-meter://guides/setup`, `/network`, `/use` เอเจนต์อ่านได้เองตอนต้องใช้
+MCP `meter` มี resources `skill-meter://guides/setup`, `/network`, `/graph`, `/use` เอเจนต์อ่านได้เองตอนต้องใช้
 
 ## Host ที่ต้องเปิด
 
