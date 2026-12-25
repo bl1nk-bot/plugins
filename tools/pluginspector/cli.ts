@@ -98,6 +98,10 @@ for (const plugin of dirs(join(repo, 'plugins')).filter(name => !only || name ==
   if (existsSync(join(repo, dir, '.mcp.json'))) probe(dir)
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(plugin)) say('WARN', `${dir}: plugin folder name is not kebab-case`)
   if (!Array.isArray(json(join(repo, dir, '.claude-plugin/plugin.json')).network?.hosts)) say('WARN', `${dir}: plugin.json has no network.hosts (use [] when it calls nothing)`)
+  // The plugin directory refuses a submission without one; installing from your own marketplace does not need it.
+  const licensed = json(join(repo, dir, '.claude-plugin/plugin.json')).license ||
+    [repo, join(repo, dir)].some(folder => readdirSync(folder).some(f => /^(licen[sc]e|copying)(\.\w+)?$/i.test(f)))
+  if (!licensed) say('WARN', `${dir}: no license (the plugin directory refuses a submission without one)`)
   if (!listed.includes(plugin)) say('WARN', `${dir}: not registered in marketplace.json`)
   if (!existsSync(join(repo, dir, 'README.md'))) say('NOTE', `${dir}: no README.md`)
   for (const skill of dirs(join(repo, dir, 'skills'))) {
