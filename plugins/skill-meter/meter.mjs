@@ -14,6 +14,8 @@ const TOOLS = [
     _meta: { ui: { resourceUri: 'ui://skill-meter/board' } } },
 ]
 const BOARD = { uri: 'ui://skill-meter/board', name: 'skill-meter board', mimeType: 'text/html;profile=mcp-app',
+  // The same hosts as plugin.json network.hosts, where an MCP Apps host reads them.
+  _meta: { ui: { csp: { connectDomains: JSON.parse(readFileSync(new URL('./.claude-plugin/plugin.json', import.meta.url), 'utf8')).network.hosts.map(h => `https://${h}`) } } },
   text: readFileSync(new URL('./board.html', import.meta.url), 'utf8') }
 const set = value => (value && !value.startsWith('${') ? value : '')
 
