@@ -264,6 +264,8 @@ export const register: Register = (on, options) => {
     if (e.agentId) {
       if (!JEV_TOOL.test(e.tool) || !judging || (asker && e.agentId !== asker)) return next(e)
       const result = await next({ ...e, state: stateOf(judging) } as typeof e)
+      // The evaluator may have started while this call was out.
+      if (!judging || (asker && e.agentId !== asker)) return result
       asker = e.agentId
       await readJev($, args, result, judging.used).catch(() => $.ui.status('skill-meter: jev did not answer'))
       judging.jev += `${String(args.instructions)} ${JSON.stringify(result).slice(0, 300)}\n`

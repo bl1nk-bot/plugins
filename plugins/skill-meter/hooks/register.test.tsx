@@ -33,8 +33,11 @@ test('the next message nudges the evaluator, and the jev answers it gets show', 
     return { text: e.text } as never
   })
   const seen: string[] = []
-  on('tool.call', (_, e) => {
+  let release = () => {}
+  const gate = new Promise<void>(done => (release = done))
+  on('tool.call', async (_, e) => {
     seen.push(JSON.stringify(e))
+    if ((e as { agentId?: string }).agentId === 'other') await gate
     return { result: JSON.stringify({ answers: { q: { choice: 'ok', confidence: 0.9 } } }) } as never
   })
   on('mcp.connect', () => ({ value: { isConnected: true, server: 'jev' } }) as never)
@@ -52,7 +55,10 @@ test('the next message nudges the evaluator, and the jev answers it gets show', 
   expect(seen.join()).toContain('Bash×1')
 
   // A turn finished while the evaluator is still starting must not take its place, even if another subagent ends first.
+  const early = $.tool.call({ tool: 'mcp__plugin_skill-meter_jev__jev_choice', agentId: 'other', instructions: 'x' } as never)
   await $.agent.spawn({ subagentType: 'skill-meter:skill-evaluator', prompt: 'p', description: 'd' } as never)
+  release()
+  await early
   await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 'o', reason: 'answer', answer: 'x', agentId: 'other' } as never)
   await $.tool.call({ tool: 'Read', file_path: '/x' })
   await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't2', reason: 'answer', answer: 'done' })
