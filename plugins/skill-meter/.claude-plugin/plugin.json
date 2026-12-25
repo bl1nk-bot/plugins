@@ -1,0 +1,45 @@
+{
+  "name": "skill-meter",
+  "version": "0.1.0",
+  "description": "Band above the prompt: skills used, tokens, your worth/not-worth marks, and jev judging whether the tools fit the request",
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "userConfig": {
+    "provider": {
+      "type": "string",
+      "title": "Provider",
+      "description": "neon, typesafe or custom (any endpoint that serves jev). Empty: neon if its gateway token is set, else typesafe."
+    },
+    "api_key": {
+      "type": "string",
+      "title": "API key",
+      "sensitive": true,
+      "description": "Key for the provider."
+    },
+    "base_url": {
+      "type": "string",
+      "title": "Endpoint",
+      "description": "Full systemone URL. Required for custom; empty uses the provider default."
+    },
+    "model": {
+      "type": "string",
+      "title": "Model",
+      "description": "Empty uses the provider default."
+    }
+  },
+  "mcpServers": {
+    "jev": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server.mjs"
+      ],
+      "env": {
+        "NODE_USE_ENV_PROXY": "1",
+        "JEV_PROVIDER": "${user_config.provider}",
+        "JEV_API_KEY": "${user_config.api_key}",
+        "JEV_BASE_URL": "${user_config.base_url}",
+        "JEV_MODEL": "${user_config.model}"
+      }
+    }
+  }
+}

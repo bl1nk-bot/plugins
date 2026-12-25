@@ -1,0 +1,13 @@
+{
+  "name": "bl1nk-plugins",
+  "owner": {
+    "name": "bl1nk-bot"
+  },
+  "plugins": [
+    {
+      "name": "skill-meter",
+      "source": "./plugins/skill-meter",
+      "description": "Band above the prompt: skills used, tokens, your worth/not-worth marks, and jev judging whether the tools fit the request"
+    }
+  ]
+}
