@@ -21,7 +21,7 @@ claude plugin install skill-meter@bl1nk-plugins
 
 ปลั๊กอิน: `agent-compatibility`, `agents-compatibility`, `bl1nk-work`, `diagram-design`, `ethos`, `skill-meter` (`starter-*` เป็นเทมเพลตของ Cursor จึงไม่ได้ลงไว้)
 
-วิธีเพิ่มปลั๊กอินและตรวจ: `docs/add-a-plugin.md`
+วิธีเพิ่มปลั๊กอิน: พิมพ์ `/add-plugin <ชื่อ>` ใน Claude Code (ขั้นตอนอยู่ที่ `docs/add-a-plugin.md`)
 
 ## เริ่มต้นใช้งาน
 
