@@ -279,13 +279,13 @@ export const register: Register = (on, options) => {
     if (e.agentId) {
       if (!asker) starting = false
       if (e.agentId === asker) {
-        asker = ''
         const reason = e.answer.trim().slice(0, 600)
         if (judging) judging.jev += reason
         await fitting
         await readReason($, reason).catch(() => $.ui.status('skill-meter: the reason was not stored'))
-        // Done: a later subagent's jev call is its own.
+        // Done: a later subagent's jev call is its own. Cleared after the awaits, so no new evaluation slips in between.
         judging = null
+        asker = ''
       }
       return next(e)
     }
