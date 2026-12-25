@@ -29,7 +29,7 @@
     "ld_project": {
       "type": "string",
       "title": "LaunchDarkly project",
-      "description": "Set it to send a turn you mark not worth, including what you typed, to this LaunchDarkly project. Empty: nothing is sent. Sign in to the LaunchDarkly MCP server; no key or ID is needed."
+      "description": "Set it to use this LaunchDarkly project: the plugin creates its configs, graph and dataset there, and sends a turn you mark not worth, including what you typed. Empty: nothing is created or sent. Sign in to the LaunchDarkly MCP server; no key or ID is needed."
     },
     "ld_environment": {
       "type": "string",
@@ -39,7 +39,7 @@
     "ld_dataset_id": {
       "type": "string",
       "title": "LaunchDarkly dataset ID",
-      "description": "Marked turns are added to this dataset. Empty: only the trace and label."
+      "description": "Empty: the plugin finds or creates the dataset \"skill-meter misses\"."
     }
   },
   "author": {

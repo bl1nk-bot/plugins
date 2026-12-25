@@ -39,11 +39,11 @@ claude plugin install skill-meter@bl1nk-plugins
 
 ## LaunchDarkly
 
-login MCP `LaunchDarkly` แล้วตั้ง `ld_project` เทิร์นที่คุณกด ✗ จะถูกส่งเป็น trace รวมข้อความที่คุณพิมพ์ ติดป้าย `incorrect` และเข้า dataset ถ้าตั้ง `ld_dataset_id` ไม่ตั้ง `ld_project` จะไม่ส่งอะไรออก
+login MCP `LaunchDarkly` แล้วตั้ง `ld_project` เทิร์นที่คุณกด ✗ จะถูกส่งเป็น trace รวมข้อความที่คุณพิมพ์ ติดป้าย `incorrect` และเข้า dataset `skill-meter misses` ไม่ตั้ง `ld_project` จะไม่ส่งอะไรออก
 
 ไม่ต้องใส่ key หรือ ID ปลั๊กอินอ่านจากบัญชีที่ login
 
-ถ้าตั้ง `ld_project` evaluator จะอ่านคำสั่งจาก config `skill-meter-evaluator` ซึ่งอยู่ใน graph `skill-meter` (วิธีสร้าง: `guides/graph.md`)
+ถ้าตั้ง `ld_project` evaluator จะอ่านคำสั่งจาก config `skill-meter-evaluator` ซึ่งอยู่ใน graph `skill-meter` ปลั๊กอินสร้าง config, graph และ dataset ให้เองถ้ายังไม่มี (รายละเอียด: `guides/graph.md`)
 
 ## คู่มือให้เอเจนต์
 

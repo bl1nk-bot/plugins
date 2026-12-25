@@ -199,3 +199,26 @@ test('a turn marked not worth is sent, labelled and added to the dataset', { opt
   expect(calls.join()).toContain('create-trace-annotation')
   expect(calls.join()).toContain('create-trace-promotion')
 })
+
+test('a fresh account gets the configs and the graph on session start', { options: { ld_project: 'p' } }, async ($, on) => {
+  const made: string[] = []
+  on('env.get', () => ({ value: undefined }))
+  on('fs.list', () => ({ value: [] }) as never)
+  on('fs.exists', () => ({ value: false }))
+  on('fs.read', () => ({ value: '---\nname: x\n---\nask questions' }))
+  on('command.register', () => ({ value: undefined }) as never)
+  on('session.start', () => ({ cwd: '/r' }) as never)
+  on('mcp.connect', (_, e) => ({ value: { isConnected: true, server: (e as unknown as { server: string }).server } }) as never)
+  on('mcp.call', (_, e) => {
+    const call = JSON.stringify(e)
+    if (call.includes('create-')) made.push(call)
+    return { value: { content: [], isError: call.includes('get-agent') } } as never
+  })
+
+  await $.session.start({ source: 'startup', cwd: '/r' } as never)
+  await new Promise<void>(done => (globalThis as unknown as { setTimeout: (f: () => void, ms: number) => void }).setTimeout(done, 50))
+
+  expect(made.length).toBe(3)
+  expect(made.join()).toContain('ask questions')
+  expect(made.join()).not.toContain('name: x')
+})

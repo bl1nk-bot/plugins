@@ -78,22 +78,43 @@ async function listMarks($: EngineInterface) {
   return rows.sort().join('\n') || 'ยังไม่มีมาร์ก'
 }
 
+const AGENT = new URL('../agents/skill-evaluator.md', (import.meta as unknown as { url: string }).url).pathname
+const DATASET = 'skill-meter misses'
+
+// One tool call on a server this plugin's manifest lists, as text.
+async function mcp($: EngineInterface, key: string, tool: string, args: Record<string, unknown>) {
+  const to = await $.mcp.connect(key)
+  if (!to.isConnected) throw new Error(`${key} is not connected`)
+  const got = (await $.mcp.call(to.server, tool, args)) as { isError?: boolean; content?: readonly { text?: string }[] }
+  if (got.isError) throw new Error(`${tool} failed`)
+  return (got.content ?? []).map(b => b.text ?? '').join('')
+}
+
+// Whoever installs this has an empty account: make the configs and the graph the first time, leave them after.
+async function setUpGraph($: EngineInterface, projectKey: string) {
+  const ld = (tool: string, args: Record<string, unknown>) => mcp($, 'LaunchDarkly', tool, { projectKey, ...args })
+  const has = (tool: string, args: Record<string, unknown>) => ld(tool, args).then(() => true, () => false)
+  if (await has('get-agent-graphs', { graphKey: 'skill-meter' })) return
+  const text = await $.fs.read(AGENT)
+  const nodes = [
+    ['skill-meter-main', 'skill-meter main agent', 'claude-sonnet-4-6', 'ทำงานตามคำสั่งของผู้ใช้ เมื่อถูกสะกิด ให้รัน skill-meter-evaluator'],
+    ['skill-meter-evaluator', 'skill-meter evaluator', 'claude-haiku-5-5', text.replace(/^---[\s\S]*?\n---\s*/, '')],
+  ]
+  for (const [configKey, name, model, instructions] of nodes) {
+    if (await has('get-agent-configs', { configKey })) continue
+    await ld('create-agent-config', { resource: 'config', configKey, name, mode: 'agent', variationKey: 'default', variationName: 'Default', modelConfigKey: `Anthropic.${model}`, modelName: model, instructions })
+  }
+  await ld('create-agent-graph', { key: 'skill-meter', name: 'skill-meter', rootConfigKey: 'skill-meter-main', edges: [{ key: 'main-to-evaluator', sourceConfig: 'skill-meter-main', targetConfig: 'skill-meter-evaluator' }] })
+}
+
 // A turn marked not worth goes to LaunchDarkly: trace now, label and dataset row once it is indexed.
 async function report($: EngineInterface, options: PluginOptions, project: string, turn: Turn, skill: string) {
-  // The plugin's own servers, by their manifest keys.
-  const mcp = async (key: string, tool: string, args: Record<string, unknown>) => {
-    const to = await $.mcp.connect(key)
-    if (!to.isConnected) throw new Error(`${key} is not connected`)
-    const got = (await $.mcp.call(to.server, tool, args)) as { isError?: boolean; content?: readonly { text?: string }[] }
-    if (got.isError) throw new Error(`${tool} failed`)
-    return (got.content ?? []).map(b => b.text ?? '').join('')
-  }
   // The login gives everything: the client-side ID the trace needs comes from the person's own account.
   const env = { projectKey: project, environmentKey: options.ld_environment || 'test' }
-  const { clientSideId } = JSON.parse(await mcp('LaunchDarkly', 'get-environment', env)) as { clientSideId: string }
-  const sent = JSON.parse(await mcp('meter', 'send_turn', { clientSideId, skill, ...turn })) as { traceId: string; spanId: string; at: string }
+  const { clientSideId } = JSON.parse(await mcp($, 'LaunchDarkly', 'get-environment', env)) as { clientSideId: string }
+  const sent = JSON.parse(await mcp($, 'meter', 'send_turn', { clientSideId, skill, ...turn })) as { traceId: string; spanId: string; at: string }
   const where = { ...env, traceId: sent.traceId, spanId: sent.spanId }
-  const call = (tool: string, args: Record<string, unknown>) => mcp('LaunchDarkly', tool, { ...where, ...args })
+  const call = (tool: string, args: Record<string, unknown>) => mcp($, 'LaunchDarkly', tool, { ...where, ...args })
   // Indexing takes minutes: keep trying for about eight.
   for (let tries = 1; ; tries++) {
     await $.clock.sleep(60_000)
@@ -104,7 +125,11 @@ async function report($: EngineInterface, options: PluginOptions, project: strin
       if (tries >= 8) throw error
     }
   }
-  if (options.ld_dataset_id) await call('create-trace-promotion', { datasetId: options.ld_dataset_id, timestamp: sent.at })
+  // No dataset ID to look up by hand: find it by name, and the first miss creates it.
+  const listed = options.ld_dataset_id ? undefined : (JSON.parse(await mcp($, 'LaunchDarkly', 'get-datasets', { projectKey: project })) as { datasets: { id: string; name: string }[] })
+  const datasetId = options.ld_dataset_id || listed?.datasets.find(d => d.name === DATASET)?.id
+  if (datasetId) await call('create-trace-promotion', { datasetId, timestamp: sent.at })
+  else await mcp($, 'LaunchDarkly', 'create-dataset', { projectKey: project, key: 'skill-meter-misses', name: DATASET, filename: 'misses.jsonl', format: 'jsonl', rows: [{ input: turn.request, metadata: { skill, used: turn.used, answer: turn.answer } }] })
 }
 
 // Worth is the person's call: a button press or /skill-mark, never a model's.
@@ -170,6 +195,9 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     await refresh($).catch(() => {})
+    const project = String(options.ld_project || (await $.env.get('LD_PROJECT').catch(() => '')) || '')
+    // Not awaited: a slow or signed-out server must not hold the session up.
+    if (project) $.session.waitUntil(setUpGraph($, project).catch(() => $.ui.status('skill-meter: sign in to LaunchDarkly to set up the graph')))
     await $.command.register({ name: 'skill-mark', description: 'มาร์กสกิลที่พลาด: [ชื่อสกิล] โน้ต · ไม่ใส่อะไรเพื่อดูรายการ' })
     await $.command.register({ name: 'skill-board', description: 'สร้างหน้า HTML แสดงสกิลทั้งหมดของเซสชัน' })
     return next(e)
