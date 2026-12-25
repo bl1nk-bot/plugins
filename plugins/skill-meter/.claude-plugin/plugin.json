@@ -4,7 +4,6 @@
   "version": "0.1.0",
   "description": "Band above the prompt: skills used, tokens, your worth/not-worth marks, and jev judging whether the tools fit the request",
   "types": "./types/index.d.ts",
-  "license": "MIT",
   "userConfig": {
     "provider": {
       "type": "string",
