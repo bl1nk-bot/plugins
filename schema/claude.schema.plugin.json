@@ -54,6 +54,13 @@
       "description": "SPDX license identifier (e.g., MIT, Apache-2.0)",
       "type": "string"
     },
+    "network": {
+      "description": "Hosts the plugin reaches",
+      "type": "object",
+      "properties": {
+        "hosts": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
     "keywords": {
       "description": "Tags for plugin discovery and categorization",
       "type": "array",

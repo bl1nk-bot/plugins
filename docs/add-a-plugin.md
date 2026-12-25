@@ -45,7 +45,7 @@
 
 ### C4. ตรวจ
 
-ต้องมี `claude` และ `bun`
+ต้องมี `node`, `claude` และ `bun`
 
 ```bash
 node scripts/validate-claude.mjs

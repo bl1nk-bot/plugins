@@ -9,8 +9,10 @@ description: ใช้เมื่อต้องตรวจว่าปลั�
 repo นี้ไม่มี server หรือ GUI ให้รัน สิ่งที่ "รันได้" คือการตรวจ เทสต์ และติดตั้งผ่าน marketplace
 
 ```bash
-bun "${CLAUDE_SKILL_DIR}/../../../tools/pluginspector/cli.ts" $ARGUMENTS
+bun "${CLAUDE_SKILL_DIR}/../../../tools/pluginspector/cli.ts" "<repo>" "<plugin>" [--fix]
 ```
+
+argument ที่ได้รับ: `$ARGUMENTS` ใส่ทีละตัวในเครื่องหมายคำพูด ตัดตัวที่ไม่ได้ให้มาออก
 
 ไม่ใส่ argument จะตรวจ repo ที่อยู่ปัจจุบันทั้งหมด `repo` คือ path ของ marketplace repo ใดก็ได้ `plugin` คือชื่อปลั๊กอินเดียวที่จะตรวจ `--fix` คัดลอก license ที่ repo ประกาศไว้แล้วใส่ใน `plugin.json` ที่ยังไม่มี
 
@@ -20,7 +22,7 @@ bun "${CLAUDE_SKILL_DIR}/../../../tools/pluginspector/cli.ts" $ARGUMENTS
 
 | ระดับ | สี | หมายถึง |
 | --- | --- | --- |
-| `ERROR` | แดง | ข้อบังคับ: โหลด เทสต์ หรือติดตั้งไม่ผ่าน พิมพ์ output ท้าย 20 บรรทัดให้ |
+| `ERROR` | แดง | ข้อบังคับ: โหลด เทสต์ หรือติดตั้งไม่ผ่าน พิมพ์ output ท้าย 20 บรรทัดให้ (MCP: stderr ท้าย 300 ตัวอักษร) |
 | `WARN` | เหลือง | ข้อกำหนด: ชื่อ การลงทะเบียน คำเตือนของ validator |
 | `NOTE` | น้ำเงิน | คำแนะนำ: README, คำเตือนของ plugin directory, ส่วนที่ไม่ได้ตรวจ |
 

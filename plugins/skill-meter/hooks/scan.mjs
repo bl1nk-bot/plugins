@@ -3,7 +3,7 @@
 const MARK = 'Base directory for this skill: '
 
 export function scan(text) {
-  const all = {}
+  const all = Object.create(null) // a skill may be named "constructor"
   let turn = [] // skills loaded since the person last spoke
   const counted = new Map() // assistant message id -> tokens already added, its lines repeat the usage
   for (const line of text.split('\n')) {

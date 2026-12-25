@@ -11,7 +11,7 @@ test('counts skills, who loaded them and what the turn used', () => {
   const answer = (id: string) => JSON.stringify({ type: 'assistant', message: { id, usage: { input_tokens: 10, output_tokens: 5 } } })
   const found = scan([load('t1'), answer('a'), answer('a'), said, answer('b'), load(), answer('c'), 'not json'].join('\n'))
 
-  expect(found.audit).toEqual({ uses: 2, chars: found.audit?.chars ?? 0, turn: 30, by: 'you' })
+  expect(found.audit).toEqual({ uses: 2, chars: 102, turn: 30, by: 'you' })
 })
 
 test('the next message nudges the evaluator, and the jev answers it gets show', async ($, on) => {

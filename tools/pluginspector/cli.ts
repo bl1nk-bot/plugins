@@ -65,7 +65,10 @@ function probe(dir: string) {
   const ask = (id: number, method: string, params = {}) => JSON.stringify({ jsonrpc: '2.0', id, method, params })
   const input = [ask(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pluginspector', version: '0' } }),
     JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }), ask(2, 'tools/list'), ''].join('\n')
-  for (const [name, server] of Object.entries<any>(json(join(root, '.mcp.json')).mcpServers ?? {})) {
+  const file = join(root, '.mcp.json')
+  const inline = json(join(root, '.claude-plugin/plugin.json')).mcpServers
+  const servers = { ...(existsSync(file) ? json(file).mcpServers : {}), ...(typeof inline === 'object' && !Array.isArray(inline) ? inline : {}) }
+  for (const [name, server] of Object.entries<any>(servers)) {
     if (!server.command) {
       say('NOTE', `${dir}: MCP ${name} is remote and was not checked (needs sign-in)`)
       continue
@@ -75,7 +78,7 @@ function probe(dir: string) {
     const answered = (ran.stdout ?? '').split('\n').some(line => {
       try {
         const reply = JSON.parse(line)
-        return reply.id === 2 && reply.result?.tools?.length > 0
+        return reply.id === 2 && Array.isArray(reply.result?.tools)
       } catch {
         return false
       }
@@ -101,16 +104,18 @@ for (const file of existsSync(scripts) ? readdirSync(scripts).filter(f => /^vali
 }
 check('claude plugin validate: marketplace', ['claude', 'plugin', 'validate', '.'])
 
-for (const plugin of dirs(join(repo, 'plugins')).filter(name => !only || name === only)) {
-  const dir = `plugins/${plugin}`
+// Listed local sources, wherever they sit, plus anything under plugins/ that was never listed.
+const found = new Map<string, string>(dirs(join(repo, 'plugins')).map(name => [`plugins/${name}`, name]))
+for (const p of market.plugins ?? []) if (typeof p.source === 'string') found.set(p.source.replace(/^\.\//, '').replace(/\/$/, '') || '.', p.name)
+for (const [dir, plugin] of [...found].filter(([, name]) => !only || name === only)) {
   if (!existsSync(join(repo, dir, '.claude-plugin/plugin.json'))) continue
   if (fix) addLicense(dir)
   check(`claude plugin validate: ${dir}`, ['claude', 'plugin', 'validate', dir])
   const tests = [...new Bun.Glob('**/*.test.mjs').scanSync({ cwd: join(repo, dir) })].filter(f => !f.includes('node_modules'))
   if (tests.length) check(`node tests: ${dir}`, ['node', '--test', ...tests.map(f => join(dir, f))])
   if (existsSync(join(repo, dir, 'hooks/register.test.tsx'))) check(`claude plugin test: ${dir}`, ['claude', 'plugin', 'test', dir])
-  if (existsSync(join(repo, dir, '.mcp.json'))) probe(dir)
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(plugin)) say('WARN', `${dir}: plugin folder name is not kebab-case`)
+  probe(dir)
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(basename(resolve(repo, dir)))) say('WARN', `${dir}: plugin folder name is not kebab-case`)
   if (!Array.isArray(json(join(repo, dir, '.claude-plugin/plugin.json')).network?.hosts)) say('WARN', `${dir}: plugin.json has no network.hosts (use [] when it calls nothing)`)
   if (!listed.includes(plugin)) say('WARN', `${dir}: not registered in marketplace.json`)
   if (!existsSync(join(repo, dir, 'README.md'))) say('NOTE', `${dir}: no README.md`)

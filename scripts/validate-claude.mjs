@@ -21,14 +21,28 @@ schema("marketplace", market);
 run(market, "claude", ["plugin", "validate", "."]);
 
 const listed = new Set();
-for (const entry of json(market).plugins) {
+let entries = [];
+try {
+  entries = json(market).plugins;
+  if (!Array.isArray(entries)) throw new Error("`plugins` is not an array");
+} catch (error) {
+  errors.push(`${market}: ${error.message}`);
+  entries = [];
+}
+for (const entry of entries) {
   listed.add(entry.name);
+  // A remote source, or strict:false, has no local manifest to check.
+  if (typeof entry.source !== "string" || (entry.strict === false && !existsSync(`${entry.source}/.claude-plugin/plugin.json`))) continue;
   const manifest = `${entry.source}/.claude-plugin/plugin.json`;
   if (!existsSync(manifest)) {
     errors.push(`${entry.name}: ${manifest} is missing`);
     continue;
   }
-  if (json(manifest).name !== entry.name) errors.push(`${entry.name}: name in plugin.json differs from the marketplace`);
+  try {
+    if (json(manifest).name !== entry.name) errors.push(`${entry.name}: name in plugin.json differs from the marketplace`);
+  } catch (error) {
+    errors.push(`${manifest}: ${error.message}`);
+  }
   schema("plugin", manifest);
   run(entry.name, "claude", ["plugin", "validate", entry.source]);
 }

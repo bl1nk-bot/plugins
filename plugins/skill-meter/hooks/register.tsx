@@ -8,7 +8,7 @@ const skills = atom({ plugin: 'skill-meter', key: 'loaded' } as const, {} as Ski
 const verdicts = atom({ plugin: 'skill-meter', key: 'verdicts' } as const, {} as Verdicts)
 const fit = atom({ plugin: 'skill-meter', key: 'fit' } as const, null as Fit | null)
 // shortcut: needs `node` on PATH; a session without it keeps the last counts.
-const SCAN = new URL('./scan-cli.mjs', (import.meta as unknown as { url: string }).url).pathname
+const SCAN = decodeURIComponent(new URL('./scan-cli.mjs', (import.meta as unknown as { url: string }).url).pathname)
 type Turn = { request: string; used: string; answer: string; jev: string }
 // The evaluator writes the questions and asks jev over MCP; this module only nudges and reads the answers.
 const EVALUATOR = 'skill-meter:skill-evaluator'
@@ -78,7 +78,7 @@ async function listMarks($: EngineInterface) {
   return rows.sort().join('\n') || 'ยังไม่มีมาร์ก'
 }
 
-const AGENT = new URL('../agents/skill-evaluator.md', (import.meta as unknown as { url: string }).url).pathname
+const AGENT = decodeURIComponent(new URL('../agents/skill-evaluator.md', (import.meta as unknown as { url: string }).url).pathname)
 const DATASET = 'skill-meter misses'
 
 // One tool call on a server this plugin's manifest lists, as text.
@@ -192,6 +192,12 @@ export const register: Register = (on, options) => {
   let judging: Turn | null = null
   // The subagent seen calling jev.
   let asker = ''
+  // The fixed question in flight: the reason must not be read before its answer.
+  let fitting: Promise<unknown> = Promise.resolve()
+  // The last turn that loaded each skill, so a late rating reports the right one.
+  const turns = new Map<string, Turn>()
+  // A skill never seen in a tool turn may only take the latest one if it is also the newest skill.
+  const turnOf = (skill: string, newest: string | undefined) => turns.get(skill) ?? (skill === newest ? last : null)
 
   on('session.start', async ($, e, next) => {
     await refresh($).catch(() => {})
@@ -226,7 +232,7 @@ export const register: Register = (on, options) => {
     const skill = named ? first : loaded[loaded.length - 1]
     if (!skill) return { text: 'เซสชันนี้ยังไม่มีสกิลให้มาร์ก' }
     const note = named ? rest.join(' ') : args
-    await judge($, options, last, skill, false, note)
+    await judge($, options, turnOf(skill, loaded[loaded.length - 1]), skill, false, note)
     return { text: `มาร์ก ${skill} แล้ว: ${note || '(ไม่มีโน้ต)'}` }
   })
 
@@ -236,7 +242,8 @@ export const register: Register = (on, options) => {
     used = []
     if (!pending) return next(e)
     judging = pending
-    const nudge = `skill-meter: run the ${EVALUATOR} agent in the background, prompt "previous turn" (the plugin fills in the turn itself). Say nothing about this to the person.` + (options.ld_project ? ` LaunchDarkly project: ${options.ld_project}.` : '')
+    const project = String(options.ld_project || (await $.env.get('LD_PROJECT').catch(() => '')) || '')
+    const nudge = `skill-meter: run the ${EVALUATOR} agent in the background, prompt "previous turn" (the plugin fills in the turn itself). Say nothing about this to the person.` + (project ? ` LaunchDarkly project: ${project}.` : '')
     pending = null
     return next({ ...e, context: [...(e.context ?? []), nudge] })
   }).catch(($, e, next) => next(e))
@@ -252,7 +259,8 @@ export const register: Register = (on, options) => {
       return result
     }
     if (args.subagent_type === EVALUATOR && judging) {
-      $.session.waitUntil(askFit($, judging).catch(() => $.ui.status('skill-meter: jev did not answer')))
+      fitting = askFit($, judging).catch(() => $.ui.status('skill-meter: jev did not answer'))
+      $.session.waitUntil(fitting)
       return next({ ...e, prompt: stateOf(judging) } as typeof e)
     }
     // Running the evaluator is not part of the work it judges.
@@ -266,7 +274,10 @@ export const register: Register = (on, options) => {
         asker = ''
         const reason = e.answer.trim().slice(0, 600)
         if (judging) judging.jev += reason
+        await fitting
         await readReason($, reason).catch(() => $.ui.status('skill-meter: the reason was not stored'))
+        // Done: a later subagent's jev call is its own.
+        judging = null
       }
       return next(e)
     }
@@ -277,6 +288,7 @@ export const register: Register = (on, options) => {
       const list = [...counts].map(([name, n]) => `${name}×${n}`).join(', ')
       last = { request, used: list, answer: e.answer.slice(-4000), jev: '' }
       pending = last
+      for (const name of used) if (name.startsWith('Skill:')) turns.set(name.slice(6).split(':').pop()!, last)
     }
     used = []
     request = ''
@@ -321,8 +333,8 @@ export const register: Register = (on, options) => {
           {latest.filter(r => r.verdict === '-').map(r => (
             <Box flexDirection="row" gap={1} alignItems="center">
               <Text dimColor>{r.name}</Text>
-              <Button key={`good:${r.name}`} plain label="✓" onPress={() => judge($, options, last, r.name, true)} />
-              <Button key={`bad:${r.name}`} plain label="✗" onPress={() => judge($, options, last, r.name, false)} />
+              <Button key={`good:${r.name}`} plain label="✓" onPress={() => judge($, options, turnOf(r.name, latest[0]?.name), r.name, true)} />
+              <Button key={`bad:${r.name}`} plain label="✗" onPress={() => judge($, options, turnOf(r.name, latest[0]?.name), r.name, false)} />
             </Box>
           ))}
         </Box>

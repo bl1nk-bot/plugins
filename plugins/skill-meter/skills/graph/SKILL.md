@@ -16,7 +16,7 @@ evaluator อ่าน `instructions` จาก config นี้ แก้ใน
 
 ## สร้างเอง (การเขียนลงบัญชีผู้ใช้: ถามก่อน)
 
-1. `create-agent-config`: resource `config`, mode `agent`, configKey `skill-meter-evaluator`, variationKey `default`, variationName `Default`, modelConfigKey `Anthropic.claude-haiku-5-5`, modelName `claude-haiku-5-5`, instructions = เนื้อความใน `agents/skill-evaluator.md` ตั้งแต่ "ข้อความที่ได้รับคือ"
+1. `create-agent-config`: resource `config`, mode `agent`, configKey `skill-meter-evaluator`, variationKey `default`, variationName `Default`, modelConfigKey `Anthropic.claude-haiku-5-5`, modelName `claude-haiku-5-5`, instructions = เนื้อความทั้งหมดของ `agents/skill-evaluator.md` หลัง frontmatter
 2. `create-agent-config` อีกตัว: configKey `skill-meter-main`, modelConfigKey `Anthropic.claude-sonnet-4-6`
 3. `create-agent-graph`: key `skill-meter`, rootConfigKey `skill-meter-main`, edges `[{"key":"main-to-evaluator","sourceConfig":"skill-meter-main","targetConfig":"skill-meter-evaluator","handoff":{"request":"...","used":"...","answer":"..."}}]`
 4. `get-agent-graphs` ยืนยัน
