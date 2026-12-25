@@ -188,7 +188,7 @@ test('a turn marked not worth is sent, labelled and added to the dataset', { opt
   const wait = () => new Promise<void>(done => (globalThis as unknown as { setTimeout: (f: () => void, ms: number) => void }).setTimeout(done, 50))
 
   await $.prompt.submit({ text: 'ช่วยดูหน่อย', origin: { kind: 'composer' } } as never)
-  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  await $.tool.call({ tool: 'Skill', skill: 'audit' } as never)
   await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', answer: 'done' })
   await wait()
   await $.command.run({ command: 'skill-mark', args: 'โน้ต' } as never)

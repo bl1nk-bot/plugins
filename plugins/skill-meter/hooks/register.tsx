@@ -153,6 +153,8 @@ const stateOf = (turn: Turn) => `<คำสั่งของผู้ใช้>
 
 // The fixed question needs no writer: the hook asks it.
 async function askFit($: EngineInterface, turn: Turn) {
+  // A new evaluation: the last one's reason and questions are not about this turn.
+  await update($, fit, () => null)
   const to = await $.mcp.connect('jev')
   if (!to.isConnected) throw new Error('jev is not connected')
   const args = { state: stateOf(turn), instructions: FIT.instructions, criteria: JSON.stringify(FIT.criteria) }
@@ -196,8 +198,8 @@ export const register: Register = (on, options) => {
   let fitting: Promise<unknown> = Promise.resolve()
   // The last turn that loaded each skill, so a late rating reports the right one.
   const turns = new Map<string, Turn>()
-  // A skill never seen in a tool turn may only take the latest one if it is also the newest skill.
-  const turnOf = (skill: string, newest: string | undefined) => turns.get(skill) ?? (skill === newest ? last : null)
+  // A skill never seen in a tool turn has no turn to report: guessing would send an unrelated one.
+  const turnOf = (skill: string) => turns.get(skill) ?? null
 
   on('session.start', async ($, e, next) => {
     await refresh($).catch(() => {})
@@ -232,7 +234,7 @@ export const register: Register = (on, options) => {
     const skill = named ? first : loaded[loaded.length - 1]
     if (!skill) return { text: 'เซสชันนี้ยังไม่มีสกิลให้มาร์ก' }
     const note = named ? rest.join(' ') : args
-    await judge($, options, turnOf(skill, loaded[loaded.length - 1]), skill, false, note)
+    await judge($, options, turnOf(skill), skill, false, note)
     return { text: `มาร์ก ${skill} แล้ว: ${note || '(ไม่มีโน้ต)'}` }
   })
 
@@ -240,7 +242,8 @@ export const register: Register = (on, options) => {
     if (!['composer', 'bridge', 'sdk'].includes(e.origin.kind) || e.text.startsWith('/')) return next(e)
     request = e.text
     used = []
-    if (!pending) return next(e)
+    // An evaluator still at work keeps its turn.
+    if (!pending || asker) return next(e)
     judging = pending
     const project = String(options.ld_project || (await $.env.get('LD_PROJECT').catch(() => '')) || '')
     const nudge = `skill-meter: run the ${EVALUATOR} agent in the background, prompt "previous turn" (the plugin fills in the turn itself). Say nothing about this to the person.` + (project ? ` LaunchDarkly project: ${project}.` : '')
@@ -297,7 +300,9 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const all = await read($, skills)
-    if (e.props.hasSurvey || Object.keys(all).length === 0) return next(e)
+    const judged = await read($, fit)
+    // A turn that used only tools has a verdict and no skills.
+    if (e.props.hasSurvey || (Object.keys(all).length === 0 && !judged?.verdict)) return next(e)
     // Other mods share this slot: keep theirs.
     const below = await next(e).catch(() => undefined)
     const rows = tableRows(all, await read($, verdicts))
@@ -305,7 +310,6 @@ export const register: Register = (on, options) => {
     const uses = Object.values(all).reduce((n, x) => n + x.uses, 0)
     const bad = rows.filter(r => r.verdict === '✗ not worth').length
     const { Box, Text, Button } = $.ui.resolve(e)
-    const judged = await read($, fit)
     const board = () =>
       openBoard($, rows)
         .then(file => $.ui.toast(`Skill board: ${file}`))
@@ -333,8 +337,8 @@ export const register: Register = (on, options) => {
           {latest.filter(r => r.verdict === '-').map(r => (
             <Box flexDirection="row" gap={1} alignItems="center">
               <Text dimColor>{r.name}</Text>
-              <Button key={`good:${r.name}`} plain label="✓" onPress={() => judge($, options, turnOf(r.name, latest[0]?.name), r.name, true)} />
-              <Button key={`bad:${r.name}`} plain label="✗" onPress={() => judge($, options, turnOf(r.name, latest[0]?.name), r.name, false)} />
+              <Button key={`good:${r.name}`} plain label="✓" onPress={() => judge($, options, turnOf(r.name), r.name, true)} />
+              <Button key={`bad:${r.name}`} plain label="✗" onPress={() => judge($, options, turnOf(r.name), r.name, false)} />
             </Box>
           ))}
         </Box>

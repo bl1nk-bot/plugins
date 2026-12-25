@@ -13,7 +13,11 @@
       "fonts.gstatic.com",
       "raw.githubusercontent.com",
       "upload.wikimedia.org",
-      "icon.icepanel.io"
+      "icon.icepanel.io",
+      "cdn.jsdelivr.net",
+      "hop.apache.org",
+      "cdn.worldvectorlogo.com",
+      "cdn.prod.website-files.com"
     ]
   },
   "license": "MIT"

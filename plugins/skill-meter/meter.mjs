@@ -1,6 +1,6 @@
 // skill-meter's own MCP server: send a judged turn to LaunchDarkly, list past misses, show them as a board.
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { send } from './send.mjs'
 import { serve } from './server.mjs'
 
@@ -23,7 +23,14 @@ const DOCS = { uri: 'skill-meter://docs', name: 'skill-meter-docs', title: 'аЄДа
   text: readFileSync(new URL('./README.md', import.meta.url), 'utf8') }
 const set = value => (value && !value.startsWith('${') ? value : '')
 
-export function misses(root) {
+// The hook writes marks at the repository root, which may be above the project directory.
+function repoRoot(from) {
+  for (let dir = from; dir !== dirname(dir); dir = dirname(dir)) if (existsSync(join(dir, '.git'))) return dir
+  return from
+}
+
+export function misses(from) {
+  const root = repoRoot(from)
   const dir = join(root, '.claude', 'skill-marks')
   let files = []
   try {
@@ -44,6 +51,8 @@ export function misses(root) {
 serve(TOOLS, async (name, args) => {
   if (name === 'list_misses' || name === 'show_board') return misses(set(process.env.SKILL_METER_PROJECT) || process.cwd())
   if (name !== 'send_turn') throw new Error(`unknown tool ${name}`)
+  // The manifest's promise: no LaunchDarkly project configured, nothing sent.
+  if (!set(process.env.SKILL_METER_LD) && !set(process.env.LD_PROJECT)) throw new Error('send_turn is off: set ld_project first.')
   if (!args.clientSideId) throw new Error('send_turn needs clientSideId: call LaunchDarkly get-environment first.')
   return send({ ...args, clientId: args.clientSideId })
 }, [BOARD, DOCS])

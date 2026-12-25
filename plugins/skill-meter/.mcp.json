@@ -28,7 +28,9 @@
       ],
       "env": {
         "NODE_USE_ENV_PROXY": "1",
-        "SKILL_METER_PROJECT": "${CLAUDE_PROJECT_DIR}"
+        "SKILL_METER_PROJECT": "${CLAUDE_PROJECT_DIR}",
+        "SKILL_METER_LD": "${user_config.ld_project}",
+        "LD_PROJECT": "${LD_PROJECT:-}"
       }
     }
   }

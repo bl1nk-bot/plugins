@@ -15,3 +15,10 @@ test('the board tool points at a resource the server serves', () => {
   assert.match(JSON.parse(docs.stdout).result.contents[0].text, /^# skill-meter/)
   assert.equal(read.contents[0].mimeType, 'text/html;profile=mcp-app')
 })
+
+test('send_turn refuses when no LaunchDarkly project is configured', () => {
+  const call = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'send_turn', arguments: { clientSideId: 'c' } } }
+  const ran = spawnSync(process.execPath, [fileURLToPath(new URL('./meter.mjs', import.meta.url))],
+    { input: JSON.stringify(call) + '\n', encoding: 'utf8', env: { ...process.env, SKILL_METER_LD: '', LD_PROJECT: '' } })
+  assert.match(ran.stdout, /send_turn is off/)
+})

@@ -15,7 +15,7 @@ export const tableRows = (skills: Skills, verdicts: Verdicts): Row[] =>
   Object.entries(skills)
     .reverse()
     .map(([name, s]) => {
-      const v = verdicts[name]
+      const v = Object.hasOwn(verdicts, name) ? verdicts[name] : undefined
       return {
         name,
         by: s.by,

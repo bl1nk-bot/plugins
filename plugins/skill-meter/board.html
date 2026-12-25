@@ -15,7 +15,12 @@
     if (source !== parent) return
     if (data.id === 1) return post({ method: 'ui/notifications/initialized' })
     if (data.method !== 'ui/notifications/tool-result') return
-    const rows = JSON.parse(data.params.content[0].text)
+    const { isError, content } = data.params
+    if (isError) {
+      document.getElementById('state').textContent = content[0].text
+      return size()
+    }
+    const rows = JSON.parse(content[0].text)
     const body = document.querySelector('tbody')
     body.replaceChildren(...rows.map(row => {
       const tr = document.createElement('tr')

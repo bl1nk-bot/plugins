@@ -30,6 +30,8 @@ try {
   entries = [];
 }
 for (const entry of entries) {
+  // The schema check above already reported it.
+  if (!entry || typeof entry !== "object") continue;
   listed.add(entry.name);
   // A remote source, or strict:false, has no local manifest to check.
   if (typeof entry.source !== "string" || (entry.strict === false && !existsSync(`${entry.source}/.claude-plugin/plugin.json`))) continue;

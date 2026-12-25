@@ -31,7 +31,7 @@
 | skills | `skills/<name>/SKILL.md` | เหมือนกัน |
 | agents | `agents/*.md` | เหมือนกัน |
 | commands | `commands/*.md` | เหมือนกัน |
-| hooks | `hooks/hooks.json` | ชื่อ event คนละชุด เช่น `PreToolUse`, `SessionEnd` ของ Cursor จะถูกข้าม |
+| hooks | `hooks/hooks.json` | ชื่อ event คนละชุด (Claude: `PreToolUse`, `SessionEnd`) ส่วนของ Cursor เช่น `beforeShellExecution`, `sessionEnd` จะถูกข้าม |
 | MCP | `.mcp.json` หรือ `mcpServers` ใน `plugin.json` | Cursor ใช้ `mcp.json` |
 | rules | ไม่มี | `.mdc` ใช้ได้เฉพาะ Cursor |
 

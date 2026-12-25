@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // pluginspector [repo] [plugin] [--fix]: test a marketplace repo by running it.
 // ERROR = a requirement (it cannot load or install), WARN = a convention, NOTE = advice.
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
@@ -57,14 +57,51 @@ function addLicense(dir: string) {
   console.log(`  FIX   ${dir}: license ${declared}`)
 }
 
+// One MCP session, in the order the spec asks: initialize, then initialized and tools/list.
+function listTools(command: string, args: string[], env: NodeJS.ProcessEnv) {
+  return new Promise<{ answered: boolean; error: string }>(done => {
+    const child = spawn(command, args, { cwd: repo, env })
+    const send = (message: object) => child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`)
+    let out = ''
+    let err = ''
+    const finish = (answered: boolean) => {
+      clearTimeout(timer)
+      child.kill()
+      done({ answered, error: err })
+    }
+    const timer = setTimeout(() => finish(false), 20000)
+    child.on('error', e => {
+      err = e.message
+      finish(false)
+    })
+    child.on('close', () => finish(false))
+    child.stdin.on('error', () => {})
+    child.stderr.on('data', d => (err += d))
+    child.stdout.on('data', d => {
+      const lines = (out + d).split('\n')
+      out = lines.pop()!
+      for (const line of lines) {
+        let reply: any
+        try {
+          reply = JSON.parse(line)
+        } catch {
+          continue
+        }
+        if (reply.id === 1 && reply.result) {
+          send({ method: 'notifications/initialized' })
+          send({ id: 2, method: 'tools/list' })
+        } else if (reply.id === 2) finish(Array.isArray(reply.result?.tools))
+      }
+    })
+    send({ id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pluginspector', version: '0' } } })
+  })
+}
+
 // Start every stdio server in .mcp.json and ask for its tools.
-function probe(dir: string) {
+async function probe(dir: string) {
   const root = join(repo, dir)
   const expand = (text: string) => String(text).replace(/\$\{([^}:]+)(?::-([^}]*))?\}/g, (_, name, fallback = '') =>
     name === 'CLAUDE_PLUGIN_ROOT' ? root : name.startsWith('user_config.') ? '' : process.env[name] ?? fallback)
-  const ask = (id: number, method: string, params = {}) => JSON.stringify({ jsonrpc: '2.0', id, method, params })
-  const input = [ask(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pluginspector', version: '0' } }),
-    JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }), ask(2, 'tools/list'), ''].join('\n')
   const file = join(root, '.mcp.json')
   const inline = json(join(root, '.claude-plugin/plugin.json')).mcpServers
   const servers = { ...(existsSync(file) ? json(file).mcpServers : {}), ...(typeof inline === 'object' && !Array.isArray(inline) ? inline : {}) }
@@ -74,19 +111,11 @@ function probe(dir: string) {
       continue
     }
     const env = { ...process.env, ...Object.fromEntries(Object.entries<string>(server.env ?? {}).map(([k, v]) => [k, expand(v)])) }
-    const ran = spawnSync(expand(server.command), (server.args ?? []).map(expand), { cwd: repo, input, env, encoding: 'utf8', timeout: 20000 })
-    const answered = (ran.stdout ?? '').split('\n').some(line => {
-      try {
-        const reply = JSON.parse(line)
-        return reply.id === 2 && Array.isArray(reply.result?.tools)
-      } catch {
-        return false
-      }
-    })
+    const { answered, error } = await listTools(expand(server.command), (server.args ?? []).map(expand), env)
     if (answered) {
       count.pass++
       console.log(`  PASS  ${dir}: MCP ${name} lists its tools`)
-    } else say('ERROR', `${dir}: MCP ${name} listed no tools. ${(ran.stderr || ran.error?.message || '').slice(-300)}`)
+    } else say('ERROR', `${dir}: MCP ${name} listed no tools. ${error.slice(-300)}`)
   }
 }
 
@@ -114,7 +143,7 @@ for (const [dir, plugin] of [...found].filter(([, name]) => !only || name === on
   const tests = [...new Bun.Glob('**/*.test.mjs').scanSync({ cwd: join(repo, dir) })].filter(f => !f.includes('node_modules'))
   if (tests.length) check(`node tests: ${dir}`, ['node', '--test', ...tests.map(f => join(dir, f))])
   if (existsSync(join(repo, dir, 'hooks/register.test.tsx'))) check(`claude plugin test: ${dir}`, ['claude', 'plugin', 'test', dir])
-  probe(dir)
+  await probe(dir)
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(basename(resolve(repo, dir)))) say('WARN', `${dir}: plugin folder name is not kebab-case`)
   if (!Array.isArray(json(join(repo, dir, '.claude-plugin/plugin.json')).network?.hosts)) say('WARN', `${dir}: plugin.json has no network.hosts (use [] when it calls nothing)`)
   if (!listed.includes(plugin)) say('WARN', `${dir}: not registered in marketplace.json`)
