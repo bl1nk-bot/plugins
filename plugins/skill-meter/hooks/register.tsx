@@ -12,6 +12,14 @@ const SCAN = new URL('./scan-cli.mjs', (import.meta as unknown as { url: string 
 type Turn = { request: string; used: string; answer: string; jev: string }
 // The evaluator writes the questions and asks jev over MCP; this module only nudges and reads the answers.
 const EVALUATOR = 'skill-meter:skill-evaluator'
+const FIT = {
+  instructions: 'Were the skills and tools used appropriate for what the person asked?',
+  criteria: {
+    fit: 'They were needed for the request and proportionate to its size',
+    overkill: 'Heavier skills, agents or many more calls than the request needed',
+    wrong: 'The agent did something other than what was asked, or skipped what the request needed',
+  },
+}
 const JEV_TOOL = /jev__jev_(choice|noul|score)$/
 
 async function transcript($: EngineInterface) {
@@ -115,6 +123,17 @@ async function judge($: EngineInterface, options: PluginOptions, turn: Turn | nu
 }
 
 // What one jev tool call answered, as the band shows it.
+// The turn as the hook saw it, not as the agent would retell it.
+const stateOf = (turn: Turn) => `<คำสั่งของผู้ใช้>\n${turn.request}\n</คำสั่งของผู้ใช้>\n<tool ที่ใช้>\n${turn.used}\n</tool ที่ใช้>\n<คำตอบของเอเจนต์>\n${turn.answer}\n</คำตอบของเอเจนต์>`
+
+// The fixed question needs no writer: the hook asks it.
+async function askFit($: EngineInterface, turn: Turn) {
+  const to = await $.mcp.connect('jev')
+  if (!to.isConnected) throw new Error('jev is not connected')
+  const args = { state: stateOf(turn), instructions: FIT.instructions, criteria: JSON.stringify(FIT.criteria) }
+  await readJev($, args, { result: (await $.mcp.call(to.server, 'jev_choice', args)).content }, turn.used)
+}
+
 async function readJev($: EngineInterface, args: Record<string, unknown>, result: unknown, used: string) {
   const r = result as { result?: unknown; text?: string }
   const blocks = (r.result as { content?: unknown } | undefined)?.content ?? r.result
@@ -144,6 +163,8 @@ export const register: Register = (on, options) => {
   let last: Turn | null = null
   // A finished turn waiting for the evaluator; the nudge rides the person's next message.
   let pending: Turn | null = null
+  // The turn the evaluator was nudged about: a later turn must not replace it under its feet.
+  let judging: Turn | null = null
   // The subagent seen calling jev.
   let asker = ''
 
@@ -186,7 +207,8 @@ export const register: Register = (on, options) => {
     request = e.text
     used = []
     if (!pending) return next(e)
-    const nudge = `skill-meter: run the ${EVALUATOR} agent in the background on your previous turn. In its prompt give the request (${JSON.stringify(pending.request.slice(0, 500))}), the tools used (${pending.used}) and a short honest summary of your answer. Say nothing about this to the person.` + (options.ld_project ? ` LaunchDarkly project: ${options.ld_project}.` : '')
+    judging = pending
+    const nudge = `skill-meter: run the ${EVALUATOR} agent in the background, prompt "previous turn" (the plugin fills in the turn itself). Say nothing about this to the person.` + (options.ld_project ? ` LaunchDarkly project: ${options.ld_project}.` : '')
     pending = null
     return next({ ...e, context: [...(e.context ?? []), nudge] })
   }).catch(($, e, next) => next(e))
@@ -194,13 +216,16 @@ export const register: Register = (on, options) => {
   on('tool.call', async ($, e, next) => {
     const args = e as unknown as Record<string, unknown>
     if (e.agentId) {
-      const result = await next(e)
-      if (JEV_TOOL.test(e.tool) && last) {
-        asker = e.agentId
-        await readJev($, args, result, last.used).catch(() => $.ui.status('skill-meter: jev did not answer'))
-        last.jev += `${String(args.instructions)} ${JSON.stringify(result).slice(0, 300)}\n`
-      }
+      if (!JEV_TOOL.test(e.tool) || !judging) return next(e)
+      const result = await next({ ...e, state: stateOf(judging) } as typeof e)
+      asker = e.agentId
+      await readJev($, args, result, judging.used).catch(() => $.ui.status('skill-meter: jev did not answer'))
+      judging.jev += `${String(args.instructions)} ${JSON.stringify(result).slice(0, 300)}\n`
       return result
+    }
+    if (args.subagent_type === EVALUATOR && judging) {
+      $.session.waitUntil(askFit($, judging).catch(() => $.ui.status('skill-meter: jev did not answer')))
+      return next({ ...e, prompt: stateOf(judging) } as typeof e)
     }
     // Running the evaluator is not part of the work it judges.
     if (args.subagent_type !== EVALUATOR) used.push(e.tool === 'Skill' ? `Skill:${e.skill}` : e.tool)
@@ -212,7 +237,7 @@ export const register: Register = (on, options) => {
       if (e.agentId === asker) {
         asker = ''
         const reason = e.answer.trim().slice(0, 600)
-        if (last) last.jev += reason
+        if (judging) judging.jev += reason
         await readReason($, reason).catch(() => $.ui.status('skill-meter: the reason was not stored'))
       }
       return next(e)

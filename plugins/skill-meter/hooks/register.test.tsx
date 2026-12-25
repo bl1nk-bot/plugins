@@ -32,7 +32,13 @@ test('the next message nudges the evaluator, and the jev answers it gets show', 
     context = JSON.stringify((e as { context?: string[] }).context ?? [])
     return { text: e.text } as never
   })
-  on('tool.call', () => ({ result: JSON.stringify({ answers: { q: { choice: 'overkill', confidence: 0.9 } } }) }) as never)
+  const seen: string[] = []
+  on('tool.call', (_, e) => {
+    seen.push(JSON.stringify(e))
+    return { result: JSON.stringify({ answers: { q: { choice: 'ok', confidence: 0.9 } } }) } as never
+  })
+  on('mcp.connect', () => ({ value: { isConnected: true, server: 'jev' } }) as never)
+  on('mcp.call', () => ({ value: { content: [{ type: 'text', text: JSON.stringify({ answers: { q: { choice: 'overkill', confidence: 0.9 } } }) }] } }) as never)
   on('turn.complete', () => ({ text: '' }))
 
   await $.prompt.submit({ text: 'บวกเลขให้หน่อย', origin: { kind: 'composer' } } as never)
@@ -40,7 +46,9 @@ test('the next message nudges the evaluator, and the jev answers it gets show', 
   await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', answer: 'done' })
   await $.prompt.submit({ text: 'ต่อ', origin: { kind: 'composer' } } as never)
   expect(context).toContain('skill-meter:skill-evaluator')
-  expect(context).toContain('Bash×1')
+  await $.tool.call({ tool: 'Agent', subagent_type: 'skill-meter:skill-evaluator', prompt: 'previous turn' } as never)
+  expect(seen.join()).toContain('บวกเลขให้หน่อย')
+  expect(seen.join()).toContain('Bash×1')
 
   await $.tool.call({ tool: 'mcp__plugin_skill-meter_jev__jev_choice', agentId: 'a', instructions: 'fit?' } as never)
   await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 'u', reason: 'answer', answer: 'ใช้เครื่องมือเกินงาน', agentId: 'a' } as never)
