@@ -43,11 +43,11 @@ login MCP `LaunchDarkly` แล้วตั้ง `ld_project` เทิร์�
 
 ไม่ต้องใส่ key หรือ ID ปลั๊กอินอ่านจากบัญชีที่ login
 
-ถ้าตั้ง `ld_project` evaluator จะอ่านคำสั่งจาก config `skill-meter-evaluator` ซึ่งอยู่ใน graph `skill-meter` ปลั๊กอินสร้าง config, graph และ dataset ให้เองถ้ายังไม่มี (รายละเอียด: `guides/graph.md`)
+ถ้าตั้ง `ld_project` evaluator จะอ่านคำสั่งจาก config `skill-meter-evaluator` ซึ่งอยู่ใน graph `skill-meter` ปลั๊กอินสร้าง config, graph และ dataset ให้เองถ้ายังไม่มี (สกิล `skill-meter:graph` ให้เอเจนต์ตรวจหรือแก้ตามคำสั่ง)
 
 ## Resources ให้คุณหยิบ
 
-MCP `meter` ส่งรายการคู่มือเข้าแอป เลือกแนบจากแอป (ใน Claude Code พิมพ์ `@` แล้วเลือก) มี: ติดตั้งและตั้งค่า, ต่อไม่ติด, มาร์กข้อที่พลาด, ดูข้อที่เคยพลาด, เมื่อไรประเมินและส่งข้อมูล, graph, ตัวอย่าง tool, รูปแบบข้อมูล
+MCP `meter` ส่งรายการคู่มือเข้าแอป เลือกแนบจากแอป (ใน Claude Code พิมพ์ `@` แล้วเลือก) มี: ติดตั้งและตั้งค่า, ต่อไม่ติด, มาร์กข้อที่พลาด, ดูข้อที่เคยพลาด, เมื่อไรประเมินและส่งข้อมูล, ตัวอย่าง tool, รูปแบบข้อมูล
 
 ## Host ที่ต้องเปิด
 
