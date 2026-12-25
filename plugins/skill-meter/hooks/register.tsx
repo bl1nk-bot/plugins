@@ -106,7 +106,8 @@ async function rate($: EngineInterface, skill: string, isWorth: boolean, note = 
 // The person's call, then the report. Only with a client-side ID set: it sends what they typed to LaunchDarkly.
 async function judge($: EngineInterface, options: PluginOptions, turn: Turn | null, skill: string, isWorth: boolean, note = '') {
   await rate($, skill, isWorth, note)
-  if (isWorth || !options.ld_client_id || !turn) return
+  const clientId = options.ld_client_id || (await $.env.get('LD_CLIENT_ID'))
+  if (isWorth || !clientId || !turn) return
   $.session.waitUntil(report($, options, turn, skill).catch(() => $.ui.status('skill-meter: LaunchDarkly did not take the turn')))
 }
 

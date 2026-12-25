@@ -1,0 +1,37 @@
+{
+  "mcpServers": {
+    "jev": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server.mjs"
+      ],
+      "env": {
+        "NODE_USE_ENV_PROXY": "1",
+        "JEV_PROVIDER": "${JEV_PROVIDER:-}",
+        "JEV_API_KEY": "${JEV_API_KEY:-}",
+        "JEV_BASE_URL": "${JEV_BASE_URL:-}",
+        "JEV_MODEL": "${JEV_MODEL:-}",
+        "JEV_OPTION_PROVIDER": "${user_config.provider}",
+        "JEV_OPTION_API_KEY": "${user_config.api_key}",
+        "JEV_OPTION_BASE_URL": "${user_config.base_url}",
+        "JEV_OPTION_MODEL": "${user_config.model}"
+      }
+    },
+    "LaunchDarkly": {
+      "type": "http",
+      "url": "https://mcp.launchdarkly.com/mcp"
+    },
+    "meter": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/meter.mjs"
+      ],
+      "env": {
+        "NODE_USE_ENV_PROXY": "1",
+        "LD_CLIENT_ID": "${LD_CLIENT_ID:-}",
+        "SKILL_METER_PROJECT": "${CLAUDE_PROJECT_DIR}",
+        "LD_OPTION_CLIENT_ID": "${user_config.ld_client_id}"
+      }
+    }
+  }
+}

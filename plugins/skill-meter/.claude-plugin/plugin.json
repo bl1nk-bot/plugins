@@ -47,36 +47,6 @@
       "description": "Marked turns are added to this dataset. Empty: only the trace and label."
     }
   },
-  "mcpServers": {
-    "jev": {
-      "command": "node",
-      "args": [
-        "${CLAUDE_PLUGIN_ROOT}/server.mjs"
-      ],
-      "env": {
-        "NODE_USE_ENV_PROXY": "1",
-        "JEV_PROVIDER": "${user_config.provider}",
-        "JEV_API_KEY": "${user_config.api_key}",
-        "JEV_BASE_URL": "${user_config.base_url}",
-        "JEV_MODEL": "${user_config.model}"
-      }
-    },
-    "LaunchDarkly": {
-      "type": "http",
-      "url": "https://mcp.launchdarkly.com/mcp"
-    },
-    "meter": {
-      "command": "node",
-      "args": [
-        "${CLAUDE_PLUGIN_ROOT}/meter.mjs"
-      ],
-      "env": {
-        "NODE_USE_ENV_PROXY": "1",
-        "LD_CLIENT_ID": "${user_config.ld_client_id}",
-        "SKILL_METER_PROJECT": "${CLAUDE_PROJECT_DIR}"
-      }
-    }
-  },
   "author": {
     "name": "Dollawatt Chidjai"
   },

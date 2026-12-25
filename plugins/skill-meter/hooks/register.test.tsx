@@ -47,6 +47,7 @@ test('the next message nudges the evaluator, and the jev answers it gets show', 
 })
 
 test('the person rates a skill with a button', async ($, on) => {
+  on('env.get', () => ({ value: undefined }))
   const written: string[] = []
   on('session.repo', () => ({ value: { root: '/r' } }) as never)
   on('session.id', () => ({ value: 's' }))
@@ -100,6 +101,7 @@ test('the band is a table of the three latest skills', async ($, on) => {
 })
 
 test('/skill-mark stores a note for a skill and lists it back', async ($, on) => {
+  on('env.get', () => ({ value: undefined }))
   const files: Record<string, string> = {}
   on('state.get', (_, e) => {
     const key = (e as { key: string }).key

@@ -11,6 +11,8 @@ claude plugin install skill-meter@bl1nk-plugins
 
 ตั้งค่า (ไม่บังคับ) ใส่ตอนติดตั้งด้วย `--config ชื่อ=ค่า` หรือสั่งใน Claude Code ว่า `/plugin configure skill-meter@bl1nk-plugins`
 
+ใส่ค่าเป็นตัวแปรก็ได้ (`JEV_API_KEY`, `JEV_PROVIDER`, `JEV_BASE_URL`, `JEV_MODEL`, `LD_CLIENT_ID`) หรือแก้ `env` ใน `.mcp.json` ถ้าขาด tool จะตอบ error บอกเอเจนต์ให้ถามคุณ
+
 | ชื่อ | ใช้ทำอะไร |
 | --- | --- |
 | `provider`, `api_key`, `base_url`, `model` | ผู้ให้บริการ `jev` |

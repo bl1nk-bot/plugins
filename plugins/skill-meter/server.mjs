@@ -13,10 +13,15 @@ const THRESHOLD = { choice: 0.75, noul: 0.75, score: 0.65 }
 // An option the person left empty can arrive as the literal placeholder.
 const set = value => (value && !value.startsWith('${') ? value.trim() : '')
 
+// Read by the agent: it has to carry the question to the person.
+const ASK = 'Tell the person it is missing and ask them to set it: /plugin configure skill-meter@bl1nk-plugins, an environment variable, or env in .mcp.json. Never ask for the value in chat.'
+
 export function config(env = process.env) {
-  const key = set(env.JEV_API_KEY)
-  const base = set(env.JEV_BASE_URL)
-  const provider = set(env.JEV_PROVIDER) || (!key && env.NEON_AI_GATEWAY_TOKEN ? 'neon' : 'typesafe')
+  // The plugin's own setting wins over the variable of the same name.
+  const get = name => set(env[`JEV_OPTION_${name}`]) || set(env[`JEV_${name}`])
+  const key = get('API_KEY')
+  const base = get('BASE_URL')
+  const provider = get('PROVIDER') || (!key && env.NEON_AI_GATEWAY_TOKEN ? 'neon' : 'typesafe')
   const preset = {
     neon: {
       url: env.NEON_AI_GATEWAY_BASE_URL ? `${env.NEON_AI_GATEWAY_BASE_URL.replace(/\/+$/, '')}/typesafe/v1/systemone` : '',
@@ -27,9 +32,9 @@ export function config(env = process.env) {
     custom: { url: '', model: 'jev-latest' },
   }[provider]
   if (!preset) throw new Error(`unknown provider "${provider}"; use neon, typesafe or custom`)
-  const found = { provider, url: base || preset.url, model: set(env.JEV_MODEL) || preset.model, key: key || preset.key || '' }
-  if (!found.url) throw new Error(`provider "${provider}" needs the full endpoint URL in the plugin settings`)
-  if (!found.key) throw new Error(`no API key for provider "${provider}": set it in the plugin settings (never in chat)`)
+  const found = { provider, url: base || preset.url, model: get('MODEL') || preset.model, key: key || preset.key || '' }
+  if (!found.url) throw new Error(`jev has no endpoint for provider "${provider}". ${ASK} Variable: ${provider === 'neon' ? 'NEON_AI_GATEWAY_BASE_URL' : 'JEV_BASE_URL'}, or plugin setting base_url.`)
+  if (!found.key) throw new Error(`jev has no API key for provider "${provider}". ${ASK} Variable: ${provider === 'neon' ? 'NEON_AI_GATEWAY_TOKEN' : 'JEV_API_KEY'}, or plugin setting api_key.`)
   return found
 }
 

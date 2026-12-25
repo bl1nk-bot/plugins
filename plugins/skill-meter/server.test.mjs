@@ -43,3 +43,10 @@ test('the server speaks MCP over stdio', () => {
   assert.deepEqual(out.map(o => o.id), [1, 2])
   assert.equal(out[1].result.tools.length, 5)
 })
+
+test('a variable set outside the plugin settings is used, and a missing key says who to ask', () => {
+  const unset = '${user_config.api_key}'
+  assert.equal(config({ JEV_OPTION_API_KEY: unset, JEV_API_KEY: 'from-env' }).key, 'from-env')
+  assert.equal(config({ JEV_OPTION_API_KEY: 'from-settings', JEV_API_KEY: 'from-env' }).key, 'from-settings')
+  assert.throws(() => config({}), /ask them to set it.*JEV_API_KEY/)
+})
