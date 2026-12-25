@@ -345,7 +345,7 @@ export const register: Register = (on, options) => {
         <Box flexDirection="row" gap={3}>
           {/* Only what still waits for a call: a rated skill leaves the row. /skill-mark changes it later. */}
           {latest.filter(r => r.verdict === '-').map(r => (
-            <Box flexDirection="row" gap={1} alignItems="center">
+            <Box key={r.name} flexDirection="row" gap={1} alignItems="center">
               <Text dimColor>{r.name}</Text>
               <Button key={`good:${r.name}`} plain label="✓" onPress={() => judge($, options, turnOf(r.name), r.name, true)} />
               <Button key={`bad:${r.name}`} plain label="✗" onPress={() => judge($, options, turnOf(r.name), r.name, false)} />
