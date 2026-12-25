@@ -41,6 +41,10 @@ claude plugin install skill-meter@bl1nk-plugins
 
 ต้อง login MCP `LaunchDarkly`
 
+## คู่มือให้เอเจนต์
+
+MCP `meter` มี resources `skill-meter://guides/setup`, `/network`, `/use` เอเจนต์อ่านได้เองตอนต้องใช้
+
 ## Host ที่ต้องเปิด
 
 `plugin.json` ประกาศ host ไว้ที่ `network.hosts` เพื่อบอกให้รู้เท่านั้น ไม่ได้เปิดหรือบล็อกให้ ถ้าเครื่องหรือสภาพแวดล้อมจำกัดเครือข่าย ให้เปิดเองตามส่วนที่ใช้

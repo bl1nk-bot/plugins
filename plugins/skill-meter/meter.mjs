@@ -17,6 +17,13 @@ const BOARD = { uri: 'ui://skill-meter/board', name: 'skill-meter board', mimeTy
   // The same hosts as plugin.json network.hosts, where an MCP Apps host reads them.
   _meta: { ui: { csp: { connectDomains: JSON.parse(readFileSync(new URL('./.claude-plugin/plugin.json', import.meta.url), 'utf8')).network.hosts.map(h => `https://${h}`) } } },
   text: readFileSync(new URL('./board.html', import.meta.url), 'utf8') }
+const guide = (name, description) => ({ uri: `skill-meter://guides/${name}`, name: `skill-meter ${name}`, description, mimeType: 'text/markdown',
+  text: readFileSync(new URL(`./guides/${name}.md`, import.meta.url), 'utf8') })
+const GUIDES = [
+  guide('setup', 'Read to install or configure skill-meter.'),
+  guide('network', 'Read when a skill-meter server or tool fails to connect or a host is blocked.'),
+  guide('use', 'Read before judging turns, using past misses or sending to LaunchDarkly.'),
+]
 const set = value => (value && !value.startsWith('${') ? value : '')
 
 export function misses(root) {
@@ -43,4 +50,4 @@ serve(TOOLS, async (name, args) => {
   const clientId = set(process.env.LD_CLIENT_ID)
   if (!clientId) throw new Error('ld_client_id is not set: nothing was sent')
   return send({ ...args, clientId })
-}, [BOARD])
+}, [BOARD, ...GUIDES], 'skill-meter guides are resources: skill-meter://guides/setup, /network (a host is blocked or a server fails), /use. Read the matching one before acting.')
