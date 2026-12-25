@@ -9,12 +9,12 @@ description: ใช้เมื่อต้องตรวจว่าปลั�
 repo นี้ไม่มี server หรือ GUI ให้รัน สิ่งที่ "รันได้" คือการตรวจ เทสต์ และติดตั้งผ่าน marketplace
 
 ```bash
-bash "${CLAUDE_SKILL_DIR}/smoke.sh" $ARGUMENTS
+bun "${CLAUDE_SKILL_DIR}/../../../tools/pluginspector/cli.ts" $ARGUMENTS
 ```
 
-ไม่ใส่ argument จะตรวจ repo ของสกิลนี้ทั้งหมด `repo` คือ path ของ marketplace repo ใดก็ได้ `plugin` คือชื่อปลั๊กอินเดียวที่จะตรวจ
+ไม่ใส่ argument จะตรวจ repo ที่อยู่ปัจจุบันทั้งหมด `repo` คือ path ของ marketplace repo ใดก็ได้ `plugin` คือชื่อปลั๊กอินเดียวที่จะตรวจ
 
-ต้องมี `node` และ `claude` ใน PATH การติดตั้งใช้ `CLAUDE_CONFIG_DIR` ชั่วคราวและลบทิ้งเมื่อจบ จึงไม่แตะปลั๊กอินที่ติดตั้งอยู่
+ต้องมี `bun`, `node` และ `claude` ใน PATH การติดตั้งใช้ `CLAUDE_CONFIG_DIR` ชั่วคราวและลบทิ้งเมื่อจบ จึงไม่แตะปลั๊กอินที่ติดตั้งอยู่
 
 ผ่านเมื่อบรรทัดสุดท้ายเป็น `0 error`
 
