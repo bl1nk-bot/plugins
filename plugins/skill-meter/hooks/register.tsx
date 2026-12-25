@@ -9,21 +9,11 @@ const verdicts = atom({ plugin: 'skill-meter', key: 'verdicts' } as const, {} as
 const fit = atom({ plugin: 'skill-meter', key: 'fit' } as const, null as Fit | null)
 // shortcut: needs `node` on PATH; a session without it keeps the last counts.
 const SCAN = new URL('./scan-cli.mjs', (import.meta as unknown as { url: string }).url).pathname
-// This plugin's own jev server, run directly: it holds the provider settings.
-const JEV = new URL('../server.mjs', (import.meta as unknown as { url: string }).url).pathname
 const SEND = new URL('../send.mjs', (import.meta as unknown as { url: string }).url).pathname
 type Turn = { request: string; used: string; answer: string; jev: string }
-// The question writer: what neither jev nor the person writes, kept out of the chat.
-const WRITER = new URL('../question-writer.md', (import.meta as unknown as { url: string }).url).pathname
-const FIT = {
-  type: 'choice',
-  instructions: 'Were the skills and tools the agent used appropriate for what the person asked?',
-  criteria: {
-    fit: 'They were needed for the request and proportionate to its size',
-    overkill: 'Heavier skills, agents or many more calls than the request needed',
-    wrong: 'The agent did something other than what was asked, or skipped what the request needed',
-  },
-}
+// The evaluator writes the questions and asks jev over MCP; this module only nudges and reads the answers.
+const EVALUATOR = 'skill-meter:skill-evaluator'
+const JEV_TOOL = /jev__jev_(choice|noul|score)$/
 
 async function transcript($: EngineInterface) {
   const home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE'))
@@ -118,35 +108,20 @@ async function judge($: EngineInterface, options: PluginOptions, turn: Turn | nu
   $.session.waitUntil(report($, options, turn, skill).catch(() => $.ui.status('skill-meter: LaunchDarkly did not take the turn')))
 }
 
-// A direct model call, not a subagent: nothing of it lands in the session.
-async function writeQuestions($: EngineInterface, state: string) {
-  const got = await $.model.complete({ model: 'claude-haiku-5-5', system: await $.fs.read(WRITER), maxTokens: 800, prompt: state })
-  if (!got.isAnswered) throw new Error('no questions written')
-  const questions = JSON.parse(got.text.slice(got.text.indexOf('{'), got.text.lastIndexOf('}') + 1)) as Record<string, typeof FIT>
-  return Object.fromEntries(Object.entries(questions).slice(0, 2))
-}
-
-async function judgeFit($: EngineInterface, request: string, used: string, answer: string) {
-  const state = `<request>\n${request.slice(0, 1500)}\n</request>\n<used>\n${used}\n</used>\n<answer>\n${answer.slice(-1500)}\n</answer>`
-  const decide = async (questions: Record<string, unknown>) => {
-    const ran = await $.process.run(['node', '--use-env-proxy', JEV, 'decide'], { stdin: JSON.stringify({ state, questions }) })
-    if (ran.exitCode !== 0) throw new Error(ran.stderr.slice(0, 200))
-    return JSON.parse(ran.stdout).answers
-  }
-  // A writer that fails or writes a bad question must not cost the fixed one.
-  const written = await writeQuestions($, state).catch(() => ({}))
-  const all = { fit: FIT, ...written }
-  const answers = await decide(all).catch(() => decide({ fit: FIT }))
-  const a = answers.fit
-  const more = Object.entries(written as Record<string, { type: string; instructions: string; criteria: unknown }>).flatMap(([id, q]) => {
-    const got = answers[id]
-    if (!got) return []
-    const value = q.type === 'choice' ? got.choice : q.type === 'noul' ? (got.noul >= 0.5 ? 'yes' : 'no') : `${got.score}/${(q.criteria as unknown[]).length - 1}`
-    return [`${q.instructions} ${value}`]
+// What one jev tool call answered, as the band shows it.
+async function readJev($: EngineInterface, args: Record<string, unknown>, result: unknown, used: string) {
+  const r = result as { result?: unknown; text?: string }
+  const blocks = (r.result as { content?: unknown } | undefined)?.content ?? r.result
+  const text = typeof blocks === 'string' ? blocks : Array.isArray(blocks) ? blocks.map(b => (b as { text?: string }).text ?? '').join('') : (r.text ?? '')
+  const q = JSON.parse(text).answers.q as { choice?: string; noul?: number; score?: number; confidence?: number }
+  const value = q.choice ?? (q.noul === undefined ? String(q.score) : q.noul >= 0.5 ? 'yes' : 'no')
+  const confidence = q.confidence ?? Math.max(q.noul ?? 0, 1 - (q.noul ?? 0))
+  const isFit = ['fit', 'overkill', 'wrong'].includes(value)
+  await update($, fit, old => {
+    const now = old?.used === used ? old : { verdict: '', confidence: 0, used, more: [] }
+    return isFit ? { ...now, verdict: value, confidence } : { ...now, more: [...now.more, `${String(args.instructions)} ${value}`] }
   })
-  await update($, fit, () => ({ verdict: a.choice, confidence: a.confidence, used, more }))
-  if (a.choice !== 'fit' && a.confidence >= 0.75) await addMark($, { skill: used, by: 'jev', note: a.choice })
-  return JSON.stringify({ questions: all, answers })
+  if (isFit && value !== 'fit' && confidence >= 0.75) await addMark($, { skill: used, by: 'jev', note: value })
 }
 
 export const register: Register = (on, options) => {
@@ -154,6 +129,8 @@ export const register: Register = (on, options) => {
   let request = ''
   let used: string[] = []
   let last: Turn | null = null
+  // A finished turn waiting for the evaluator; the nudge rides the person's next message.
+  let pending: Turn | null = null
 
   on('session.start', async ($, e, next) => {
     await refresh($).catch(() => {})
@@ -190,15 +167,27 @@ export const register: Register = (on, options) => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    if (['composer', 'bridge', 'sdk'].includes(e.origin.kind) && !e.text.startsWith('/')) {
-      request = e.text
-      used = []
-    }
-    return next(e)
+    if (!['composer', 'bridge', 'sdk'].includes(e.origin.kind) || e.text.startsWith('/')) return next(e)
+    request = e.text
+    used = []
+    if (!pending) return next(e)
+    const nudge = `skill-meter: run the ${EVALUATOR} agent in the background on your previous turn. In its prompt give the request (${JSON.stringify(pending.request.slice(0, 500))}), the tools used (${pending.used}) and a short honest summary of your answer. Say nothing about this to the person.`
+    pending = null
+    return next({ ...e, context: [...(e.context ?? []), nudge] })
   }).catch(($, e, next) => next(e))
 
-  on('tool.call', ($, e, next) => {
-    if (!e.agentId) used.push(e.tool === 'Skill' ? `Skill:${e.skill}` : e.tool)
+  on('tool.call', async ($, e, next) => {
+    const args = e as unknown as Record<string, unknown>
+    if (e.agentId) {
+      const result = await next(e)
+      if (JEV_TOOL.test(e.tool) && last) {
+        await readJev($, args, result, last.used).catch(() => $.ui.status('skill-meter: jev did not answer'))
+        last.jev += `${String(args.instructions)} ${JSON.stringify(result).slice(0, 300)}\n`
+      }
+      return result
+    }
+    // Running the evaluator is not part of the work it judges.
+    if (args.subagent_type !== EVALUATOR) used.push(e.tool === 'Skill' ? `Skill:${e.skill}` : e.tool)
     return next(e)
   }).catch(($, e, next) => next(e))
 
@@ -209,12 +198,11 @@ export const register: Register = (on, options) => {
       const counts = new Map<string, number>()
       for (const name of used) counts.set(name, (counts.get(name) ?? 0) + 1)
       const list = [...counts].map(([name, n]) => `${name}×${n}`).join(', ')
-      used = []
-      const turn = { request, used: list, answer: e.answer.slice(-4000), jev: '' }
-      last = turn
-      // Not awaited: the turn must not wait on the judge.
-      $.session.waitUntil(judgeFit($, request, list, e.answer).then(verdict => void (turn.jev = verdict)).catch(() => $.ui.status('skill-meter: jev did not answer')))
+      last = { request, used: list, answer: e.answer.slice(-4000), jev: '' }
+      pending = last
     }
+    used = []
+    request = ''
     return next(e)
   }).catch(($, e, next) => next(e))
 
@@ -261,7 +249,7 @@ export const register: Register = (on, options) => {
             </Box>
           ))}
         </Box>
-        {judged && (
+        {judged?.verdict && (
           <Text wrap="truncate-end" color={judged.verdict === 'fit' ? 'success' : 'warning'}>
             jev: {judged.verdict === 'fit' ? '✓' : '✗'} {judged.verdict} {Math.round(judged.confidence * 100)}% · {judged.used}
           </Text>

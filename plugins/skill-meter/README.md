@@ -16,9 +16,9 @@ claude plugin install skill-meter@bl1nk-plugins
 - `node` 22.24 ขึ้นไป
 - jev: `NEON_AI_GATEWAY_BASE_URL` + `NEON_AI_GATEWAY_TOKEN` หรือ `JEV_API_KEY` (ตั้งในหน้าตั้งค่าปลั๊กอินได้)
 
-## คำถามของ jev
+## การประเมินด้วย jev
 
-ทุกเทิร์นที่มีการใช้ tool จะเรียก Haiku ตรงๆ (ไม่ใช่ subagent จึงไม่มีอะไรลงแชต) เขียนคำถาม 2 ข้อเฉพาะเทิร์นนั้น แล้วให้ jev ตอบพร้อมคำถามประจำ แก้วิธีตั้งคำถามได้ที่ `question-writer.md`
+หลังเทิร์นที่มีการใช้ tool ข้อความถัดไปของคุณจะแนบคำสะกิดให้เอเจนต์รัน `skill-meter:skill-evaluator` (Haiku) เบื้องหลัง ตัวนี้ตั้งคำถามแล้วเรียก MCP `jev_choice`, `jev_noul`, `jev_score` ผลขึ้นบนแถบ
 
 ## LaunchDarkly
 

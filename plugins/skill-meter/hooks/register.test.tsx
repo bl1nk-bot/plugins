@@ -14,36 +14,35 @@ test('counts skills, who loaded them and what the turn used', () => {
   expect(found.audit).toEqual({ uses: 2, chars: found.audit?.chars ?? 0, turn: 30, by: 'you' })
 })
 
-test('jev is asked whether the tools suited the request, and its answer shows', async ($, on) => {
-  let asked = ''
+test('the next message nudges the evaluator, and the jev answers it gets show', async ($, on) => {
+  let context = ''
+  let marks = ''
   on('env.get', () => ({ value: '/h' }))
   on('session.id', () => ({ value: 's' }))
   on('session.repo', () => ({ value: { root: '/r' } }) as never)
   on('clock.now', () => ({ value: 0 }))
-  on('fs.list', () => ({ value: [{ name: 'p', kind: 'dir' }] }) as never)
+  on('fs.list', () => ({ value: [] }) as never)
   on('fs.exists', () => ({ value: false }))
-  let marks = ''
   on('fs.write', (_, e) => {
     marks += JSON.stringify(e)
     return { value: undefined } as never
   })
-  on('process.run', (_, e) => {
-    const run = e as unknown as { argv?: string[]; command?: string[]; stdin?: string; options?: { stdin?: string } }
-    if (!(run.argv ?? run.command ?? []).includes('decide')) return { value: { exitCode: 0, stdout: '{}', stderr: '' } } as never
-    asked = run.stdin ?? run.options?.stdin ?? JSON.stringify(e)
-    return { value: { exitCode: 0, stdout: JSON.stringify({ answers: { fit: { choice: 'overkill', confidence: 0.9 } } }), stderr: '' } } as never
+  on('process.run', () => ({ value: { exitCode: 0, stdout: '{}', stderr: '' } }) as never)
+  on('prompt.submit', (_, e) => {
+    context = JSON.stringify((e as { context?: string[] }).context ?? [])
+    return { text: e.text } as never
   })
-  on('prompt.submit', (_, e) => ({ text: e.text }) as never)
-  on('tool.call', () => ({ result: {} }) as never)
+  on('tool.call', () => ({ result: JSON.stringify({ answers: { q: { choice: 'overkill', confidence: 0.9 } } }) }) as never)
   on('turn.complete', () => ({ text: '' }))
 
   await $.prompt.submit({ text: 'บวกเลขให้หน่อย', origin: { kind: 'composer' } } as never)
   await $.tool.call({ tool: 'Bash', command: 'ls' })
   await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', answer: 'done' })
-  await new Promise<void>(done => (globalThis as unknown as { setTimeout: (f: () => void, ms: number) => void }).setTimeout(done, 50))
+  await $.prompt.submit({ text: 'ต่อ', origin: { kind: 'composer' } } as never)
+  expect(context).toContain('skill-meter:skill-evaluator')
+  expect(context).toContain('Bash×1')
 
-  expect(asked).toContain('บวกเลขให้หน่อย')
-  expect(asked).toContain('Bash×1')
+  await $.tool.call({ tool: 'mcp__plugin_skill-meter_jev__jev_choice', agentId: 'a', instructions: 'fit?' } as never)
   expect(marks).toContain('overkill')
 })
 
@@ -162,7 +161,7 @@ test('a turn marked not worth is sent, labelled and added to the dataset', { opt
     const run = e as unknown as { argv?: string[]; stdin?: string; options?: { stdin?: string } }
     const argv = run.argv ?? []
     if (argv.some(a => a.endsWith('send.mjs'))) sent = run.stdin ?? run.options?.stdin ?? JSON.stringify(e)
-    const stdout = argv.some(a => a.endsWith('scan-cli.mjs')) ? LOAD : JSON.stringify(argv.includes('decide') ? { answers: { fit: { choice: 'fit', confidence: 1 } } } : { traceId: 't', spanId: 'p', at: '2026-01-01T00:00:00Z' })
+    const stdout = argv.some(a => a.endsWith('scan-cli.mjs')) ? LOAD : JSON.stringify({ traceId: 't', spanId: 'p', at: '2026-01-01T00:00:00Z' })
     return { value: { exitCode: 0, stdout, stderr: '' } } as never
   })
   on('mcp.call', (_, e) => {
@@ -184,29 +183,4 @@ test('a turn marked not worth is sent, labelled and added to the dataset', { opt
   expect(sent).toContain('ช่วยดูหน่อย')
   expect(calls.join()).toContain('create-trace-annotation')
   expect(calls.join()).toContain('create-trace-promotion')
-})
-
-test('the writer asks jev its own question about the turn', async ($, on) => {
-  let asked = ''
-  on('env.get', () => ({ value: '/h' }))
-  on('session.id', () => ({ value: 's' }))
-  on('session.repo', () => ({ value: { root: '/r' } }) as never)
-  on('fs.list', () => ({ value: [] }) as never)
-  on('fs.read', () => ({ value: 'write questions' }))
-  on('model.complete', () => ({ value: { isAnswered: true, text: '```json\n{"used_it":{"type":"noul","instructions":"Was it read?","criteria":{"true":"a","false":"b"}}}\n```', usage: { input_tokens: 1, output_tokens: 1 } } }) as never)
-  on('process.run', (_, e) => {
-    const run = e as unknown as { argv?: string[]; stdin?: string; options?: { stdin?: string } }
-    if ((run.argv ?? []).includes('decide')) asked = run.stdin ?? run.options?.stdin ?? JSON.stringify(e)
-    return { value: { exitCode: 0, stdout: JSON.stringify({ answers: { fit: { choice: 'fit', confidence: 1 }, used_it: { noul: 0.1 } } }), stderr: '' } } as never
-  })
-  on('prompt.submit', (_, e) => ({ text: e.text }) as never)
-  on('tool.call', () => ({ result: {} }) as never)
-  on('turn.complete', () => ({ text: '' }))
-
-  await $.prompt.submit({ text: 'อ่านสกิล', origin: { kind: 'composer' } } as never)
-  await $.tool.call({ tool: 'Bash', command: 'ls' })
-  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', answer: 'done' })
-  await new Promise<void>(done => (globalThis as unknown as { setTimeout: (f: () => void, ms: number) => void }).setTimeout(done, 50))
-
-  expect(asked).toContain('Was it read?')
 })
