@@ -194,6 +194,8 @@ export const register: Register = (on, options) => {
   let judging: Turn | null = null
   // The subagent seen calling jev.
   let asker = ''
+  // Set while an evaluator was started and has not called jev yet, when its id is still unknown.
+  let starting = false
   // The fixed question in flight: the reason must not be read before its answer.
   let fitting: Promise<unknown> = Promise.resolve()
   // The last turn that loaded each skill, so a late rating reports the right one.
@@ -243,7 +245,7 @@ export const register: Register = (on, options) => {
     request = e.text
     used = []
     // An evaluator still at work keeps its turn.
-    if (!pending || asker) return next(e)
+    if (!pending || asker || starting) return next(e)
     judging = pending
     const project = String(options.ld_project || (await $.env.get('LD_PROJECT').catch(() => '')) || '')
     const nudge = `skill-meter: run the ${EVALUATOR} agent in the background, prompt "previous turn" (the plugin fills in the turn itself). Say nothing about this to the person.` + (project ? ` LaunchDarkly project: ${project}.` : '')
@@ -257,11 +259,13 @@ export const register: Register = (on, options) => {
       if (!JEV_TOOL.test(e.tool) || !judging) return next(e)
       const result = await next({ ...e, state: stateOf(judging) } as typeof e)
       asker = e.agentId
+      starting = false
       await readJev($, args, result, judging.used).catch(() => $.ui.status('skill-meter: jev did not answer'))
       judging.jev += `${String(args.instructions)} ${JSON.stringify(result).slice(0, 300)}\n`
       return result
     }
     if (args.subagent_type === EVALUATOR && judging) {
+      starting = true
       fitting = askFit($, judging).catch(() => $.ui.status('skill-meter: jev did not answer'))
       $.session.waitUntil(fitting)
       return next({ ...e, prompt: stateOf(judging) } as typeof e)
@@ -273,6 +277,7 @@ export const register: Register = (on, options) => {
 
   on('turn.complete', async ($, e, next) => {
     if (e.agentId) {
+      if (!asker) starting = false
       if (e.agentId === asker) {
         asker = ''
         const reason = e.answer.trim().slice(0, 600)

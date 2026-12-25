@@ -50,6 +50,13 @@ test('the next message nudges the evaluator, and the jev answers it gets show', 
   expect(seen.join()).toContain('บวกเลขให้หน่อย')
   expect(seen.join()).toContain('Bash×1')
 
+  // A turn finished while the evaluator is still starting must not take its place.
+  await $.tool.call({ tool: 'Read', file_path: '/x' })
+  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't2', reason: 'answer', answer: 'done' })
+  context = ''
+  await $.prompt.submit({ text: 'อีกอัน', origin: { kind: 'composer' } } as never)
+  expect(context).not.toContain('skill-meter:skill-evaluator')
+
   await $.tool.call({ tool: 'mcp__plugin_skill-meter_jev__jev_choice', agentId: 'a', instructions: 'fit?' } as never)
   await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 'u', reason: 'answer', answer: 'ใช้เครื่องมือเกินงาน', agentId: 'a' } as never)
   expect(marks).toContain('overkill: ใช้เครื่องมือเกินงาน')
