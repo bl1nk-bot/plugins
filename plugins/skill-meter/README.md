@@ -32,4 +32,16 @@ claude plugin install skill-meter@bl1nk-plugins
 
 ตั้ง `ld_client_id` แล้ว เทิร์นที่คุณกด ✗ จะถูกส่งเป็น trace รวมข้อความที่คุณพิมพ์ ติดป้าย `incorrect` และเข้า dataset ถ้าตั้ง `ld_dataset_id` ไม่ตั้ง `ld_client_id` จะไม่ส่งอะไรออก
 
-ต้อง login MCP `LaunchDarkly` และอนุญาต host `otel.observability.app.launchdarkly.com`
+ต้อง login MCP `LaunchDarkly`
+
+## Host ที่ต้องเปิด
+
+ไฟล์ตั้งค่าของปลั๊กอินประกาศ host ไม่ได้ ถ้าเครื่องหรือสภาพแวดล้อมจำกัดเครือข่าย ให้เปิดเองตามส่วนที่ใช้
+
+| ใช้อะไร | host |
+| --- | --- |
+| `jev` ผ่าน TypeSafe | `api.typesafe.ai` |
+| `jev` ผ่าน Neon AI Gateway | host ใน `NEON_AI_GATEWAY_BASE_URL` |
+| `jev` ผู้ให้บริการอื่น | host ใน `base_url` |
+| MCP `LaunchDarkly` | `mcp.launchdarkly.com`, `app.launchdarkly.com` |
+| `meter` ส่ง trace | `otel.observability.app.launchdarkly.com` |
