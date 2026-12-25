@@ -35,7 +35,7 @@ claude plugin install skill-meter@bl1nk-plugins
 
 ## การประเมินด้วย jev
 
-หลังเทิร์นที่มีการใช้ tool ข้อความถัดไปของคุณจะแนบคำสะกิดให้เอเจนต์รัน `skill-meter:skill-evaluator` (Haiku) เบื้องหลัง ตัวนี้ตั้งคำถามแล้วเรียก MCP `jev_choice`, `jev_noul`, `jev_score` ผลขึ้นบนแถบ
+หลังเทิร์นที่มีการใช้ tool ข้อความถัดไปของคุณจะแนบคำสะกิดให้เอเจนต์รัน `skill-meter:skill-evaluator` (Haiku) เบื้องหลัง ตัวนี้ตั้งคำถามแล้วเรียก MCP `jev_choice`, `jev_noul`, `jev_score` และให้เหตุผลของคำตอบ (`jev` ไม่ให้เหตุผลเอง) ผลกับเหตุผลขึ้นบนแถบ
 
 ## LaunchDarkly
 

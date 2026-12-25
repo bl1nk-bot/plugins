@@ -127,7 +127,14 @@ async function readJev($: EngineInterface, args: Record<string, unknown>, result
     const now = old?.used === used ? old : { verdict: '', confidence: 0, used, more: [] }
     return isFit ? { ...now, verdict: value, confidence } : { ...now, more: [...now.more, `${String(args.instructions)} ${value}`] }
   })
-  if (isFit && value !== 'fit' && confidence >= 0.75) await addMark($, { skill: used, by: 'jev', note: value })
+}
+
+// jev answers without saying why. The evaluator that asked it says why in its reply.
+async function readReason($: EngineInterface, reason: string) {
+  const now = await read($, fit)
+  if (!now) return
+  await update($, fit, old => old && { ...old, reason })
+  if (now.verdict && now.verdict !== 'fit' && now.confidence >= 0.75) await addMark($, { skill: now.used, by: 'jev', note: `${now.verdict}: ${reason}` })
 }
 
 export const register: Register = (on, options) => {
@@ -137,6 +144,8 @@ export const register: Register = (on, options) => {
   let last: Turn | null = null
   // A finished turn waiting for the evaluator; the nudge rides the person's next message.
   let pending: Turn | null = null
+  // The subagent seen calling jev.
+  let asker = ''
 
   on('session.start', async ($, e, next) => {
     await refresh($).catch(() => {})
@@ -187,6 +196,7 @@ export const register: Register = (on, options) => {
     if (e.agentId) {
       const result = await next(e)
       if (JEV_TOOL.test(e.tool) && last) {
+        asker = e.agentId
         await readJev($, args, result, last.used).catch(() => $.ui.status('skill-meter: jev did not answer'))
         last.jev += `${String(args.instructions)} ${JSON.stringify(result).slice(0, 300)}\n`
       }
@@ -198,7 +208,15 @@ export const register: Register = (on, options) => {
   }).catch(($, e, next) => next(e))
 
   on('turn.complete', async ($, e, next) => {
-    if (e.agentId) return next(e)
+    if (e.agentId) {
+      if (e.agentId === asker) {
+        asker = ''
+        const reason = e.answer.trim().slice(0, 600)
+        if (last) last.jev += reason
+        await readReason($, reason).catch(() => $.ui.status('skill-meter: the reason was not stored'))
+      }
+      return next(e)
+    }
     await refresh($).catch(() => {})
     if (request !== '' && used.length > 0) {
       const counts = new Map<string, number>()
@@ -260,6 +278,7 @@ export const register: Register = (on, options) => {
             jev: {judged.verdict === 'fit' ? '✓' : '✗'} {judged.verdict} {Math.round(judged.confidence * 100)}% · {judged.used}
           </Text>
         )}
+        {judged?.reason && <Text dimColor wrap="truncate-end">{judged.reason}</Text>}
         {judged?.more.map(line => <Text key={line} dimColor wrap="truncate-end">{line}</Text>)}
         {below}
       </Box>

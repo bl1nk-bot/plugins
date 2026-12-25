@@ -43,7 +43,8 @@ test('the next message nudges the evaluator, and the jev answers it gets show', 
   expect(context).toContain('Bash×1')
 
   await $.tool.call({ tool: 'mcp__plugin_skill-meter_jev__jev_choice', agentId: 'a', instructions: 'fit?' } as never)
-  expect(marks).toContain('overkill')
+  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 'u', reason: 'answer', answer: 'ใช้เครื่องมือเกินงาน', agentId: 'a' } as never)
+  expect(marks).toContain('overkill: ใช้เครื่องมือเกินงาน')
 })
 
 test('the person rates a skill with a button', async ($, on) => {
