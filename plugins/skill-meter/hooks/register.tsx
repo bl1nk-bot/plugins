@@ -7,8 +7,10 @@ import { boardHtml, tableRows, tableSvg, tableText, tokens } from './view'
 const skills = atom({ plugin: 'skill-meter', key: 'loaded' } as const, {} as Skills)
 const verdicts = atom({ plugin: 'skill-meter', key: 'verdicts' } as const, {} as Verdicts)
 const fit = atom({ plugin: 'skill-meter', key: 'fit' } as const, null as Fit | null)
+// A Windows file URL's pathname is /C:/..., which nothing opens.
+const filePath = (pathname: string) => decodeURIComponent(pathname).replace(/^\/(?=[A-Za-z]:)/, '')
 // shortcut: needs `node` on PATH; a session without it keeps the last counts.
-const SCAN = decodeURIComponent(new URL('./scan-cli.mjs', (import.meta as unknown as { url: string }).url).pathname)
+const SCAN = filePath(new URL('./scan-cli.mjs', (import.meta as unknown as { url: string }).url).pathname)
 type Turn = { request: string; used: string; answer: string; jev: string }
 // The evaluator writes the questions and asks jev over MCP; this module only nudges and reads the answers.
 const EVALUATOR = 'skill-meter:skill-evaluator'
@@ -35,7 +37,6 @@ async function transcript($: EngineInterface) {
 async function openBoard($: EngineInterface, rows: ReturnType<typeof tableRows>) {
   const dir = `${(await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE'))}/.config/skill-meter`
   const file = `${dir}/board.html`
-  await $.process.run(['mkdir', '-p', dir])
   await $.fs.write(file, boardHtml(rows, await listMarks($)))
   // No browser in a cloud session: the path below is then the way in.
   await $.process.run(['xdg-open', file]).catch(() => {})
@@ -58,7 +59,6 @@ async function marksDir($: EngineInterface) {
 async function addMark($: EngineInterface, mark: { skill: string; by: 'user' | 'jev'; note: string }) {
   const dir = await marksDir($)
   const file = `${dir}/${await $.session.id()}.jsonl`
-  await $.process.run(['mkdir', '-p', dir])
   const old = (await $.fs.exists(file)) ? await $.fs.read(file) : ''
   await $.fs.write(file, `${old}${JSON.stringify({ at: new Date(await $.clock.now()).toISOString(), ...mark })}\n`)
 }
@@ -78,7 +78,7 @@ async function listMarks($: EngineInterface) {
   return rows.sort().join('\n') || 'ยังไม่มีมาร์ก'
 }
 
-const AGENT = decodeURIComponent(new URL('../agents/skill-evaluator.md', (import.meta as unknown as { url: string }).url).pathname)
+const AGENT = filePath(new URL('../agents/skill-evaluator.md', (import.meta as unknown as { url: string }).url).pathname)
 const DATASET = 'skill-meter misses'
 
 // One tool call on a server this plugin's manifest lists, as text.
