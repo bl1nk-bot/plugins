@@ -8,7 +8,7 @@
     "provider": {
       "type": "string",
       "title": "Provider",
-      "description": "neon, typesafe or custom (any endpoint that serves jev). Empty: neon if its gateway token is set, else typesafe."
+      "description": "neon, typesafe or custom (any endpoint that serves jev). Empty: neon if its gateway token is set and no key is given, else typesafe."
     },
     "api_key": {
       "type": "string",

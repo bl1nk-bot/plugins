@@ -104,7 +104,13 @@ async function probe(dir: string) {
     name === 'CLAUDE_PLUGIN_ROOT' ? root : name.startsWith('user_config.') ? '' : process.env[name] ?? fallback)
   const file = join(root, '.mcp.json')
   const inline = json(join(root, '.claude-plugin/plugin.json')).mcpServers
-  const servers = { ...(existsSync(file) ? json(file).mcpServers : {}), ...(typeof inline === 'object' && !Array.isArray(inline) ? inline : {}) }
+  // mcpServers is an object, a JSON file path, or a list of either.
+  let servers: Record<string, any> = existsSync(file) ? { ...json(file).mcpServers } : {}
+  for (const entry of [inline ?? []].flat()) {
+    if (typeof entry !== 'string') Object.assign(servers, entry)
+    else if (entry.endsWith('.json') && existsSync(join(root, entry))) Object.assign(servers, json(join(root, entry)).mcpServers)
+    else say('NOTE', `${dir}: MCP config ${entry} was not checked`)
+  }
   for (const [name, server] of Object.entries<any>(servers)) {
     if (!server.command) {
       say('NOTE', `${dir}: MCP ${name} is remote and was not checked (needs sign-in)`)
