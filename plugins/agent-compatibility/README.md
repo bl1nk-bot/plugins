@@ -21,6 +21,10 @@ claude plugin install agent-compatibility@bl1nk-plugins
 | ชนิด | ชื่อ |
 | --- | --- |
 | สกิล | `check-agent-compatibility` |
+| subagent | `compatibility-scan-review` |
+| subagent | `docs-reliability-review` |
+| subagent | `startup-review` |
+| subagent | `validation-review` |
 
 ## ใช้เมื่อไร
 
