@@ -5,7 +5,7 @@ import { send } from './send.mjs'
 import { serve } from './server.mjs'
 
 const str = { type: 'string' }
-const fields = ['request', 'answer', 'used', 'skill', 'jev']
+const fields = ['clientSideId', 'request', 'answer', 'used', 'skill', 'jev']
 const TOOLS = [
   { name: 'send_turn', description: 'Send one judged turn to LaunchDarkly as a trace. It includes what the person typed.',
     inputSchema: { type: 'object', properties: Object.fromEntries(fields.map(f => [f, str])), required: fields } },
@@ -47,7 +47,6 @@ export function misses(root) {
 serve(TOOLS, async (name, args) => {
   if (name === 'list_misses' || name === 'show_board') return misses(set(process.env.SKILL_METER_PROJECT) || process.cwd())
   if (name !== 'send_turn') throw new Error(`unknown tool ${name}`)
-  const clientId = set(process.env.LD_OPTION_CLIENT_ID) || set(process.env.LD_CLIENT_ID)
-  if (!clientId) throw new Error('LaunchDarkly has no client-side ID, so nothing was sent. Tell the person and ask them to set it: LD_CLIENT_ID (environment variable or env in .mcp.json) or /plugin configure skill-meter@bl1nk-plugins, setting ld_client_id. See skill-meter://guides/setup.')
-  return send({ ...args, clientId })
+  if (!args.clientSideId) throw new Error('send_turn needs clientSideId: call LaunchDarkly get-environment first.')
+  return send({ ...args, clientId: args.clientSideId })
 }, [BOARD, ...GUIDES], 'skill-meter guides are resources: skill-meter://guides/setup, /network (a host is blocked or a server fails), /use. Read the matching one before acting.')

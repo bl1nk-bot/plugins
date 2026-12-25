@@ -148,7 +148,7 @@ test('a rated skill has no buttons left', async ($, on) => {
   await ui.unmount()
 })
 
-test('a turn marked not worth is sent, labelled and added to the dataset', { options: { ld_client_id: 'c', ld_dataset_id: 'd' } }, async ($, on) => {
+test('a turn marked not worth is sent, labelled and added to the dataset', { options: { ld_project: 'default', ld_dataset_id: 'd' } }, async ($, on) => {
   let sent = ''
   const calls: string[] = []
   on('session.repo', () => ({ value: { root: '/r' } }) as never)
@@ -170,7 +170,7 @@ test('a turn marked not worth is sent, labelled and added to the dataset', { opt
     const call = JSON.stringify(e)
     calls.push(call)
     if (call.includes('send_turn')) sent = call
-    const text = JSON.stringify({ traceId: 't', spanId: 'p', at: '2026-01-01T00:00:00Z' })
+    const text = JSON.stringify({ clientSideId: 'c', traceId: 't', spanId: 'p', at: '2026-01-01T00:00:00Z' })
     return { value: { content: [{ type: 'text', text }] } } as never
   })
   on('prompt.submit', (_, e) => ({ text: e.text }) as never)
@@ -186,6 +186,7 @@ test('a turn marked not worth is sent, labelled and added to the dataset', { opt
   await wait()
 
   expect(sent).toContain('ช่วยดูหน่อย')
+  expect(calls.join()).toContain('get-environment')
   expect(calls.join()).toContain('create-trace-annotation')
   expect(calls.join()).toContain('create-trace-promotion')
 })

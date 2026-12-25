@@ -71,7 +71,7 @@ async function listMarks($: EngineInterface) {
 }
 
 // A turn marked not worth goes to LaunchDarkly: trace now, label and dataset row once it is indexed.
-async function report($: EngineInterface, options: PluginOptions, turn: Turn, skill: string) {
+async function report($: EngineInterface, options: PluginOptions, project: string, turn: Turn, skill: string) {
   // The plugin's own servers, by their manifest keys.
   const mcp = async (key: string, tool: string, args: Record<string, unknown>) => {
     const to = await $.mcp.connect(key)
@@ -80,8 +80,11 @@ async function report($: EngineInterface, options: PluginOptions, turn: Turn, sk
     if (got.isError) throw new Error(`${tool} failed`)
     return (got.content ?? []).map(b => b.text ?? '').join('')
   }
-  const sent = JSON.parse(await mcp('meter', 'send_turn', { skill, ...turn })) as { traceId: string; spanId: string; at: string }
-  const where = { projectKey: options.ld_project || 'default', environmentKey: options.ld_environment || 'test', traceId: sent.traceId, spanId: sent.spanId }
+  // The login gives everything: the client-side ID the trace needs comes from the person's own account.
+  const env = { projectKey: project, environmentKey: options.ld_environment || 'test' }
+  const { clientSideId } = JSON.parse(await mcp('LaunchDarkly', 'get-environment', env)) as { clientSideId: string }
+  const sent = JSON.parse(await mcp('meter', 'send_turn', { clientSideId, skill, ...turn })) as { traceId: string; spanId: string; at: string }
+  const where = { ...env, traceId: sent.traceId, spanId: sent.spanId }
   const call = (tool: string, args: Record<string, unknown>) => mcp('LaunchDarkly', tool, { ...where, ...args })
   // Indexing takes minutes: keep trying for about eight.
   for (let tries = 1; ; tries++) {
@@ -103,12 +106,12 @@ async function rate($: EngineInterface, skill: string, isWorth: boolean, note = 
   await update($, verdicts, all => ({ ...all, [skill]: { verdict: isWorth ? 'คุ้ม' : 'ไม่คุ้ม', reason: note } })).catch(() => {})
 }
 
-// The person's call, then the report. Only with a client-side ID set: it sends what they typed to LaunchDarkly.
+// The person's call, then the report. Only with a project set: it sends what they typed to LaunchDarkly.
 async function judge($: EngineInterface, options: PluginOptions, turn: Turn | null, skill: string, isWorth: boolean, note = '') {
   await rate($, skill, isWorth, note)
-  const clientId = options.ld_client_id || (await $.env.get('LD_CLIENT_ID'))
-  if (isWorth || !clientId || !turn) return
-  $.session.waitUntil(report($, options, turn, skill).catch(() => $.ui.status('skill-meter: LaunchDarkly did not take the turn')))
+  const project = String(options.ld_project || (await $.env.get('LD_PROJECT')) || '')
+  if (isWorth || !project || !turn) return
+  $.session.waitUntil(report($, options, project, turn, skill).catch(() => $.ui.status('skill-meter: LaunchDarkly did not take the turn')))
 }
 
 // What one jev tool call answered, as the band shows it.

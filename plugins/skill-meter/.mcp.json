@@ -28,9 +28,7 @@
       ],
       "env": {
         "NODE_USE_ENV_PROXY": "1",
-        "LD_CLIENT_ID": "${LD_CLIENT_ID:-}",
-        "SKILL_METER_PROJECT": "${CLAUDE_PROJECT_DIR}",
-        "LD_OPTION_CLIENT_ID": "${user_config.ld_client_id}"
+        "SKILL_METER_PROJECT": "${CLAUDE_PROJECT_DIR}"
       }
     }
   }

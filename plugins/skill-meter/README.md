@@ -11,12 +11,12 @@ claude plugin install skill-meter@bl1nk-plugins
 
 ตั้งค่า (ไม่บังคับ) ใส่ตอนติดตั้งด้วย `--config ชื่อ=ค่า` หรือสั่งใน Claude Code ว่า `/plugin configure skill-meter@bl1nk-plugins`
 
-ใส่ค่าเป็นตัวแปรก็ได้ (`JEV_API_KEY`, `JEV_PROVIDER`, `JEV_BASE_URL`, `JEV_MODEL`, `LD_CLIENT_ID`) หรือแก้ `env` ใน `.mcp.json` ถ้าขาด tool จะตอบ error บอกเอเจนต์ให้ถามคุณ
+ใส่ค่าเป็นตัวแปรก็ได้ (`JEV_API_KEY`, `JEV_PROVIDER`, `JEV_BASE_URL`, `JEV_MODEL`, `LD_PROJECT`) หรือแก้ `env` ใน `.mcp.json` ถ้าขาด tool จะตอบ error บอกเอเจนต์ให้ถามคุณ
 
 | ชื่อ | ใช้ทำอะไร |
 | --- | --- |
 | `provider`, `api_key`, `base_url`, `model` | ผู้ให้บริการ `jev` |
-| `ld_client_id`, `ld_project`, `ld_environment`, `ld_dataset_id` | ส่งเทิร์นที่กด ✗ เข้า LaunchDarkly
+| `ld_project`, `ld_environment`, `ld_dataset_id` | ส่งเทิร์นที่กด ✗ เข้า LaunchDarkly
 
 คำสั่ง: `/skill-mark`, `/skill-board`
 
@@ -39,9 +39,9 @@ claude plugin install skill-meter@bl1nk-plugins
 
 ## LaunchDarkly
 
-ตั้ง `ld_client_id` แล้ว เทิร์นที่คุณกด ✗ จะถูกส่งเป็น trace รวมข้อความที่คุณพิมพ์ ติดป้าย `incorrect` และเข้า dataset ถ้าตั้ง `ld_dataset_id` ไม่ตั้ง `ld_client_id` จะไม่ส่งอะไรออก
+login MCP `LaunchDarkly` แล้วตั้ง `ld_project` เทิร์นที่คุณกด ✗ จะถูกส่งเป็น trace รวมข้อความที่คุณพิมพ์ ติดป้าย `incorrect` และเข้า dataset ถ้าตั้ง `ld_dataset_id` ไม่ตั้ง `ld_project` จะไม่ส่งอะไรออก
 
-ต้อง login MCP `LaunchDarkly`
+ไม่ต้องใส่ key หรือ ID ปลั๊กอินอ่านจากบัญชีที่ login
 
 ## คู่มือให้เอเจนต์
 

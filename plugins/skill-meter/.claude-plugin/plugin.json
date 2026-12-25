@@ -26,15 +26,10 @@
       "title": "Model",
       "description": "Empty uses the provider default."
     },
-    "ld_client_id": {
-      "type": "string",
-      "title": "LaunchDarkly client-side ID",
-      "description": "Set it to send a turn you mark not worth, including what you typed. Empty: nothing is sent."
-    },
     "ld_project": {
       "type": "string",
       "title": "LaunchDarkly project",
-      "description": "Project key. Empty: default."
+      "description": "Set it to send a turn you mark not worth, including what you typed, to this LaunchDarkly project. Empty: nothing is sent. Sign in to the LaunchDarkly MCP server; no key or ID is needed."
     },
     "ld_environment": {
       "type": "string",
