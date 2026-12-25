@@ -11,7 +11,7 @@ test('the board tool points at a resource the server serves', () => {
   assert.equal(list.tools.find(t => t.name === 'show_board')._meta.ui.resourceUri, read.contents[0].uri)
   assert.ok(read.contents[0]._meta.ui.csp.connectDomains.includes('https://mcp.launchdarkly.com'))
   const guides = spawnSync(process.execPath, [fileURLToPath(new URL('./meter.mjs', import.meta.url))],
-    { input: ['setup', 'network', 'graph', 'workflows', 'workflows/evaluate-turn', 'workflows/report-miss', 'workflows/review-misses', 'tools', 'formats', 'when'].map((n, i) => ask(i, 'resources/read', { uri: `skill-meter://guides/${n}` })).join('\n') + '\n', encoding: 'utf8' })
+    { input: ['setup', 'network', 'report-miss', 'review-misses', 'when', 'graph', 'tools', 'formats'].map((n, i) => ask(i, 'resources/read', { uri: `skill-meter://guides/${n}` })).join('\n') + '\n', encoding: 'utf8' })
   assert.ok(guides.stdout.trim().split('\n').every(line => JSON.parse(line).result.contents[0].text.startsWith('# ')))
   assert.equal(read.contents[0].mimeType, 'text/html;profile=mcp-app')
 })

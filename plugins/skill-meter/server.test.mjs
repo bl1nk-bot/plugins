@@ -50,3 +50,8 @@ test('a variable set outside the plugin settings is used, and a missing key says
   assert.equal(config({ JEV_OPTION_API_KEY: 'from-settings', JEV_API_KEY: 'from-env' }).key, 'from-settings')
   assert.throws(() => config({}), /ask them to set it.*JEV_API_KEY/)
 })
+
+test('an unreachable provider says which host to allow and to ask first', async () => {
+  const fetcher = async () => { throw new Error('fetch failed') }
+  await assert.rejects(call('jev_noul', { state: 's', instructions: 'i' }, { env: { JEV_API_KEY: 'k' }, fetcher }), /cannot reach api\.typesafe\.ai.*ask them to allow/)
+})
