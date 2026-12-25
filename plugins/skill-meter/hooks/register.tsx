@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, PluginOptions, Register } from 'claude-code'
 
 import type { Fit, Skills, Verdicts } from '../types'
 import { boardHtml, tableRows, tableSvg, tableText, tokens } from './view'
@@ -11,6 +11,8 @@ const fit = atom({ plugin: 'skill-meter', key: 'fit' } as const, null as Fit | n
 const SCAN = new URL('./scan-cli.mjs', (import.meta as unknown as { url: string }).url).pathname
 // This plugin's own jev server, run directly: it holds the provider settings.
 const JEV = new URL('../server.mjs', (import.meta as unknown as { url: string }).url).pathname
+const SEND = new URL('../send.mjs', (import.meta as unknown as { url: string }).url).pathname
+type Turn = { request: string; used: string; answer: string; jev: string }
 const FIT = {
   type: 'choice',
   instructions: 'Were the skills and tools the agent used appropriate for what the person asked?',
@@ -77,11 +79,41 @@ async function listMarks($: EngineInterface) {
   return rows.sort().join('\n') || 'ยังไม่มีมาร์ก'
 }
 
+// A turn marked not worth goes to LaunchDarkly: trace now, label and dataset row once it is indexed.
+async function report($: EngineInterface, options: PluginOptions, turn: Turn, skill: string) {
+  const ran = await $.process.run(['node', '--use-env-proxy', SEND], { stdin: JSON.stringify({ clientId: options.ld_client_id, skill, ...turn }) })
+  if (ran.exitCode !== 0) throw new Error(ran.stderr.slice(0, 200))
+  const sent = JSON.parse(ran.stdout) as { traceId: string; spanId: string; at: string }
+  const where = { projectKey: options.ld_project || 'default', environmentKey: options.ld_environment || 'test', traceId: sent.traceId, spanId: sent.spanId }
+  const call = async (tool: string, args: Record<string, unknown>) => {
+    const got = await $.mcp.call('LaunchDarkly', tool, { ...where, ...args })
+    if ((got as { isError?: boolean }).isError) throw new Error(`${tool} failed`)
+  }
+  // Indexing takes minutes: keep trying for about eight.
+  for (let tries = 1; ; tries++) {
+    await $.clock.sleep(60_000)
+    try {
+      await call('create-trace-annotation', { spanTimestamp: sent.at, correctness: 'incorrect', explanation: `not worth: ${skill}`, confirm: true })
+      break
+    } catch (error) {
+      if (tries >= 8) throw error
+    }
+  }
+  if (options.ld_dataset_id) await call('create-trace-promotion', { datasetId: options.ld_dataset_id, timestamp: sent.at })
+}
+
 // Worth is the person's call: a button press or /skill-mark, never a model's.
 async function rate($: EngineInterface, skill: string, isWorth: boolean, note = '') {
   if (!isWorth) await addMark($, { skill, by: 'user', note })
   // The mark is on disk already: a band that could not update must not turn that into an error.
   await update($, verdicts, all => ({ ...all, [skill]: { verdict: isWorth ? 'คุ้ม' : 'ไม่คุ้ม', reason: note } })).catch(() => {})
+}
+
+// The person's call, then the report. Only with a client-side ID set: it sends what they typed to LaunchDarkly.
+async function judge($: EngineInterface, options: PluginOptions, turn: Turn | null, skill: string, isWorth: boolean, note = '') {
+  await rate($, skill, isWorth, note)
+  if (isWorth || !options.ld_client_id || !turn) return
+  $.session.waitUntil(report($, options, turn, skill).catch(() => $.ui.status('skill-meter: LaunchDarkly did not take the turn')))
 }
 
 async function judgeFit($: EngineInterface, request: string, used: string, answer: string) {
@@ -91,12 +123,14 @@ async function judgeFit($: EngineInterface, request: string, used: string, answe
   const a = JSON.parse(ran.stdout).answers.fit
   await update($, fit, () => ({ verdict: a.choice, confidence: a.confidence, used }))
   if (a.choice !== 'fit' && a.confidence >= 0.75) await addMark($, { skill: used, by: 'jev', note: a.choice })
+  return `${a.choice} ${a.confidence}`
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
   // This turn's request and what it took to answer it.
   let request = ''
   let used: string[] = []
+  let last: Turn | null = null
 
   on('session.start', async ($, e, next) => {
     await refresh($).catch(() => {})
@@ -128,7 +162,7 @@ export const register: Register = on => {
     const skill = named ? first : loaded[loaded.length - 1]
     if (!skill) return { text: 'เซสชันนี้ยังไม่มีสกิลให้มาร์ก' }
     const note = named ? rest.join(' ') : args
-    await rate($, skill, false, note)
+    await judge($, options, last, skill, false, note)
     return { text: `มาร์ก ${skill} แล้ว: ${note || '(ไม่มีโน้ต)'}` }
   })
 
@@ -153,8 +187,10 @@ export const register: Register = on => {
       for (const name of used) counts.set(name, (counts.get(name) ?? 0) + 1)
       const list = [...counts].map(([name, n]) => `${name}×${n}`).join(', ')
       used = []
+      const turn = { request, used: list, answer: e.answer.slice(-4000), jev: '' }
+      last = turn
       // Not awaited: the turn must not wait on the judge.
-      $.session.waitUntil(judgeFit($, request, list, e.answer).catch(() => $.ui.status('skill-meter: jev did not answer')))
+      $.session.waitUntil(judgeFit($, request, list, e.answer).then(verdict => void (turn.jev = verdict)).catch(() => $.ui.status('skill-meter: jev did not answer')))
     }
     return next(e)
   }).catch(($, e, next) => next(e))
@@ -197,8 +233,8 @@ export const register: Register = on => {
           {latest.filter(r => r.verdict === '-').map(r => (
             <Box flexDirection="row" gap={1} alignItems="center">
               <Text dimColor>{r.name}</Text>
-              <Button key={`good:${r.name}`} plain label="✓" onPress={() => rate($, r.name, true)} />
-              <Button key={`bad:${r.name}`} plain label="✗" onPress={() => rate($, r.name, false)} />
+              <Button key={`good:${r.name}`} plain label="✓" onPress={() => judge($, options, last, r.name, true)} />
+              <Button key={`bad:${r.name}`} plain label="✗" onPress={() => judge($, options, last, r.name, false)} />
             </Box>
           ))}
         </Box>

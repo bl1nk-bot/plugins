@@ -146,3 +146,42 @@ test('a rated skill has no buttons left', async ($, on) => {
   expect(await ui.find({ key: 'bad:done' })).toBeUndefined()
   await ui.unmount()
 })
+
+test('a turn marked not worth is sent, labelled and added to the dataset', { options: { ld_client_id: 'c', ld_dataset_id: 'd' } }, async ($, on) => {
+  let sent = ''
+  const calls: string[] = []
+  on('session.repo', () => ({ value: { root: '/r' } }) as never)
+  on('session.id', () => ({ value: 's' }))
+  on('env.get', () => ({ value: '/h' }))
+  on('clock.now', () => ({ value: 0 }))
+  on('clock.sleep', () => ({ value: undefined }) as never)
+  on('fs.list', () => ({ value: [{ name: 'p', kind: 'dir' }] }) as never)
+  on('fs.exists', (_, e) => ({ value: JSON.stringify(e).includes('s.jsonl') && !JSON.stringify(e).includes('skill-marks') }))
+  on('fs.write', () => ({ value: undefined }) as never)
+  on('process.run', (_, e) => {
+    const run = e as unknown as { argv?: string[]; stdin?: string; options?: { stdin?: string } }
+    const argv = run.argv ?? []
+    if (argv.some(a => a.endsWith('send.mjs'))) sent = run.stdin ?? run.options?.stdin ?? JSON.stringify(e)
+    const stdout = argv.some(a => a.endsWith('scan-cli.mjs')) ? LOAD : JSON.stringify(argv.includes('decide') ? { answers: { fit: { choice: 'fit', confidence: 1 } } } : { traceId: 't', spanId: 'p', at: '2026-01-01T00:00:00Z' })
+    return { value: { exitCode: 0, stdout, stderr: '' } } as never
+  })
+  on('mcp.call', (_, e) => {
+    calls.push(JSON.stringify(e))
+    return { value: { content: [] } } as never
+  })
+  on('prompt.submit', (_, e) => ({ text: e.text }) as never)
+  on('tool.call', () => ({ result: {} }) as never)
+  on('turn.complete', () => ({ text: '' }))
+  const wait = () => new Promise<void>(done => (globalThis as unknown as { setTimeout: (f: () => void, ms: number) => void }).setTimeout(done, 50))
+
+  await $.prompt.submit({ text: 'ช่วยดูหน่อย', origin: { kind: 'composer' } } as never)
+  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', answer: 'done' })
+  await wait()
+  await $.command.run({ command: 'skill-mark', args: 'โน้ต' } as never)
+  await wait()
+
+  expect(sent).toContain('ช่วยดูหน่อย')
+  expect(calls.join()).toContain('create-trace-annotation')
+  expect(calls.join()).toContain('create-trace-promotion')
+})

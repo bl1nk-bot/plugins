@@ -16,6 +16,8 @@ claude plugin install skill-meter@bl1nk-plugins
 - `node` 22.24 ขึ้นไป
 - jev: `NEON_AI_GATEWAY_BASE_URL` + `NEON_AI_GATEWAY_TOKEN` หรือ `JEV_API_KEY` (ตั้งในหน้าตั้งค่าปลั๊กอินได้)
 
-## ยังไม่มี
+## LaunchDarkly
 
-ส่งผลเข้า LaunchDarkly (trace, ป้าย, dataset)
+ตั้ง `ld_client_id` แล้ว เทิร์นที่คุณกด ✗ จะถูกส่งเป็น trace รวมข้อความที่คุณพิมพ์ ติดป้าย `incorrect` และเข้า dataset ถ้าตั้ง `ld_dataset_id` ไม่ตั้ง `ld_client_id` จะไม่ส่งอะไรออก
+
+ต้องต่อ MCP `LaunchDarkly` และอนุญาต host `otel.observability.app.launchdarkly.com`
