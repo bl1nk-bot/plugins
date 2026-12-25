@@ -1,9 +1,36 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "bl1nk-plugins",
   "owner": {
     "name": "bl1nk-bot"
   },
+  "description": "ปลั๊กอิน Claude Code ของ bl1nk",
   "plugins": [
+    {
+      "name": "agent-compatibility",
+      "source": "./plugins/agent-compatibility",
+      "description": "ตรวจความพร้อมของ repository สำหรับ AI agent ด้วยสกิล check-agent-compatibility"
+    },
+    {
+      "name": "agents-compatibility",
+      "source": "./plugins/agents-compatibility",
+      "description": "subagent 4 ตัวรีวิว scan, startup, validation และ docs ของ repository"
+    },
+    {
+      "name": "bl1nk-work",
+      "source": "./plugins/bl1nk-work",
+      "description": "สกิลแปลเอกสารอังกฤษเป็นไทย"
+    },
+    {
+      "name": "diagram-design",
+      "source": "./plugins/diagram-design",
+      "description": "สร้างและแปลงแผนภาพแบบมีแบรนด์เป็น HTML/SVG"
+    },
+    {
+      "name": "ethos",
+      "source": "./plugins/ethos",
+      "description": "เขียน สำรวจ และจัดการ ethos.md ของ AI agent"
+    },
     {
       "name": "skill-meter",
       "source": "./plugins/skill-meter",

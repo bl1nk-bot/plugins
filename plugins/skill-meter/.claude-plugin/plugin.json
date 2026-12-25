@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "skill-meter",
   "version": "0.1.0",
   "description": "Band above the prompt: skills used, tokens, your worth/not-worth marks, and jev judging whether the tools fit the request",
@@ -41,5 +42,9 @@
         "JEV_MODEL": "${user_config.model}"
       }
     }
-  }
+  },
+  "author": {
+    "name": "Dollawatt Chidjai"
+  },
+  "repository": "https://github.com/bl1nk-bot/plugins"
 }

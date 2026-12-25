@@ -7,6 +7,22 @@
 - **starter-simple**: มีเฉพาะกฎ (rules) และทักษะ (skills)
 - **starter-advanced**: มีกฎ ทักษะ เอเจนต์ (agents) คำสั่ง (commands) ฮุก (hooks) MCP และสคริปต์ (scripts)
 
+## Claude Code
+
+repo นี้เป็น marketplace ของ Claude Code ด้วย ชื่อ `bl1nk-plugins`
+
+```bash
+claude plugin marketplace add bl1nk-bot/plugins
+```
+
+```bash
+claude plugin install skill-meter@bl1nk-plugins
+```
+
+ปลั๊กอิน: `agent-compatibility`, `agents-compatibility`, `bl1nk-work`, `diagram-design`, `ethos`, `skill-meter` (`starter-*` เป็นเทมเพลตของ Cursor จึงไม่ได้ลงไว้)
+
+วิธีเพิ่มปลั๊กอินและตรวจ: `docs/add-a-plugin.md`
+
 ## เริ่มต้นใช้งาน
 
 1. `.cursor-plugin/marketplace.json`: กำหนดค่า `name`, `owner` และ `metadata` ของ marketplace

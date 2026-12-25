@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "diagram-design",
+  "version": "0.1.0",
+  "description": "สร้างและแปลงแผนภาพแบบมีแบรนด์เป็น HTML/SVG",
+  "author": {
+    "name": "Dollawatt Chidjai"
+  },
+  "repository": "https://github.com/bl1nk-bot/plugins"
+}
