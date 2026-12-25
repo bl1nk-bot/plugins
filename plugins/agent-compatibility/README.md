@@ -21,3 +21,7 @@ claude plugin install agent-compatibility@bl1nk-plugins
 | ชนิด | ชื่อ |
 | --- | --- |
 | สกิล | `check-agent-compatibility` |
+
+## ใช้เมื่อไร
+
+สั่งให้เอเจนต์ตรวจว่า repo พร้อมให้ AI agent ทำงานแค่ไหน ได้คะแนนจาก scanner การเริ่มระบบ การตรวจงาน และความน่าเชื่อถือของเอกสาร

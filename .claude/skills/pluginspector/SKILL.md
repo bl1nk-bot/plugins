@@ -1,6 +1,6 @@
 ---
 name: pluginspector
-argument-hint: "[repo] [plugin]"
+argument-hint: "[repo] [plugin] [--fix]"
 description: ใช้เมื่อต้องตรวจว่าปลั๊กอินใน repo นี้ยังผ่านการตรวจ เทสต์ และติดตั้งได้จริง เช่นก่อน commit หรือหลังแก้ manifest, hook, MCP server หรือสกิล
 ---
 
@@ -12,7 +12,7 @@ repo นี้ไม่มี server หรือ GUI ให้รัน สิ�
 bun "${CLAUDE_SKILL_DIR}/../../../tools/pluginspector/cli.ts" $ARGUMENTS
 ```
 
-ไม่ใส่ argument จะตรวจ repo ที่อยู่ปัจจุบันทั้งหมด `repo` คือ path ของ marketplace repo ใดก็ได้ `plugin` คือชื่อปลั๊กอินเดียวที่จะตรวจ
+ไม่ใส่ argument จะตรวจ repo ที่อยู่ปัจจุบันทั้งหมด `repo` คือ path ของ marketplace repo ใดก็ได้ `plugin` คือชื่อปลั๊กอินเดียวที่จะตรวจ `--fix` คัดลอก license ที่ repo ประกาศไว้แล้วใส่ใน `plugin.json` ที่ยังไม่มี
 
 ต้องมี `bun`, `node` และ `claude` ใน PATH การติดตั้งใช้ `CLAUDE_CONFIG_DIR` ชั่วคราวและลบทิ้งเมื่อจบ จึงไม่แตะปลั๊กอินที่ติดตั้งอยู่
 

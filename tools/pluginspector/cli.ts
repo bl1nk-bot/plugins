@@ -1,13 +1,15 @@
 #!/usr/bin/env bun
-// pluginspector [repo] [plugin]: test a marketplace repo by running it.
+// pluginspector [repo] [plugin] [--fix]: test a marketplace repo by running it.
 // ERROR = a requirement (it cannot load or install), WARN = a convention, NOTE = advice.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 
-const repo = resolve(process.argv[2] ?? '.')
-const only = process.argv[3]
+const args = process.argv.slice(2)
+const fix = args.includes('--fix')
+const [path = '.', only] = args.filter(a => a !== '--fix')
+const repo = resolve(path)
 const count = { pass: 0, ERROR: 0, WARN: 0, NOTE: 0 }
 const COLOR = { ERROR: 31, WARN: 33, NOTE: 34 }
 type Level = keyof typeof COLOR
@@ -24,7 +26,8 @@ const dirs = (path: string) => (existsSync(path) ? readdirSync(path, { withFileT
 function findings(name: string, output: string) {
   let level: Level | undefined
   for (const line of output.split('\n')) {
-    if (/Found \d+ plugin directory warning/.test(line)) level = 'NOTE'
+    if (/the plugin directory refuses a submission/.test(line)) level = 'WARN'
+    else if (/Found \d+ plugin directory warning/.test(line)) level = 'NOTE'
     else if (/Found \d+ warning/.test(line)) level = 'WARN'
     else if (level && line.startsWith('  > ')) say(level, `${name}: ${line.slice(4, 204)}`)
     else if (/^\S/.test(line)) level = undefined
@@ -42,6 +45,16 @@ function check(name: string, command: string[], env = process.env) {
     console.log(output.trimEnd().split('\n').slice(-20).join('\n'))
   }
   findings(name, output)
+}
+
+// --fix copies the license the repo already declares into each plugin.json that has none.
+function addLicense(dir: string) {
+  const declared = ['.claude-plugin', '.codex-plugin'].map(d => join(repo, d, 'plugin.json')).filter(existsSync).map(f => json(f).license).find(Boolean)
+  const file = join(repo, dir, '.claude-plugin/plugin.json')
+  const manifest = json(file)
+  if (!declared || manifest.license || readdirSync(join(repo, dir)).some(f => /^(licen[sc]e|copying)(\.\w+)?$/i.test(f))) return
+  writeFileSync(file, `${JSON.stringify({ ...manifest, license: declared }, null, 2)}\n`)
+  console.log(`  FIX   ${dir}: license ${declared}`)
 }
 
 // Start every stdio server in .mcp.json and ask for its tools.
@@ -91,6 +104,7 @@ check('claude plugin validate: marketplace', ['claude', 'plugin', 'validate', '.
 for (const plugin of dirs(join(repo, 'plugins')).filter(name => !only || name === only)) {
   const dir = `plugins/${plugin}`
   if (!existsSync(join(repo, dir, '.claude-plugin/plugin.json'))) continue
+  if (fix) addLicense(dir)
   check(`claude plugin validate: ${dir}`, ['claude', 'plugin', 'validate', dir])
   const tests = [...new Bun.Glob('**/*.test.mjs').scanSync({ cwd: join(repo, dir) })].filter(f => !f.includes('node_modules'))
   if (tests.length) check(`node tests: ${dir}`, ['node', '--test', ...tests.map(f => join(dir, f))])
@@ -98,10 +112,6 @@ for (const plugin of dirs(join(repo, 'plugins')).filter(name => !only || name ==
   if (existsSync(join(repo, dir, '.mcp.json'))) probe(dir)
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(plugin)) say('WARN', `${dir}: plugin folder name is not kebab-case`)
   if (!Array.isArray(json(join(repo, dir, '.claude-plugin/plugin.json')).network?.hosts)) say('WARN', `${dir}: plugin.json has no network.hosts (use [] when it calls nothing)`)
-  // The plugin directory refuses a submission without one; installing from your own marketplace does not need it.
-  const licensed = json(join(repo, dir, '.claude-plugin/plugin.json')).license ||
-    [repo, join(repo, dir)].some(folder => readdirSync(folder).some(f => /^(licen[sc]e|copying)(\.\w+)?$/i.test(f)))
-  if (!licensed) say('WARN', `${dir}: no license (the plugin directory refuses a submission without one)`)
   if (!listed.includes(plugin)) say('WARN', `${dir}: not registered in marketplace.json`)
   if (!existsSync(join(repo, dir, 'README.md'))) say('NOTE', `${dir}: no README.md`)
   for (const skill of dirs(join(repo, dir, 'skills'))) {

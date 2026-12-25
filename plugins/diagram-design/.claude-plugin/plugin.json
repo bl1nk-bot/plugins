@@ -15,5 +15,6 @@
       "upload.wikimedia.org",
       "icon.icepanel.io"
     ]
-  }
+  },
+  "license": "MIT"
 }

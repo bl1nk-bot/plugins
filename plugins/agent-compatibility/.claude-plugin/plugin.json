@@ -9,5 +9,6 @@
   "repository": "https://github.com/bl1nk-bot/plugins",
   "network": {
     "hosts": []
-  }
+  },
+  "license": "MIT"
 }

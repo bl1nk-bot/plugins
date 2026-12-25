@@ -11,5 +11,6 @@
     "hosts": [
       "registry.npmjs.org"
     ]
-  }
+  },
+  "license": "MIT"
 }

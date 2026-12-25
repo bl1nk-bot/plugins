@@ -21,3 +21,7 @@ claude plugin install bl1nk-work@bl1nk-plugins
 | ชนิด | ชื่อ |
 | --- | --- |
 | สกิล | `translate-to-thai` |
+
+## ใช้เมื่อไร
+
+สั่งให้แปลไฟล์เดียว หลายไฟล์ หรือทั้งโฟลเดอร์จากอังกฤษเป็นไทย รองรับ Markdown และไฟล์ localization โดยตรวจรูปแบบของโปรเจกต์ก่อนแปล
