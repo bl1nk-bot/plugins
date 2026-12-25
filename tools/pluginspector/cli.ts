@@ -105,11 +105,12 @@ async function probe(dir: string) {
   const file = join(root, '.mcp.json')
   const manifest = join(root, '.claude-plugin/plugin.json')
   const inline = existsSync(manifest) ? json(manifest).mcpServers : undefined
-  // mcpServers is an object, a JSON file path, or a list of either.
-  let servers: Record<string, any> = existsSync(file) ? { ...json(file).mcpServers } : {}
+  // mcpServers is an object, a JSON file path, or a list of either. A file may hold the map with or without the wrapper.
+  const fromFile = (path: string) => { const config = json(path); return config.mcpServers ?? config }
+  let servers: Record<string, any> = existsSync(file) ? { ...fromFile(file) } : {}
   for (const entry of [inline ?? []].flat()) {
     if (typeof entry !== 'string') Object.assign(servers, entry)
-    else if (entry.endsWith('.json') && existsSync(join(root, entry))) Object.assign(servers, json(join(root, entry)).mcpServers)
+    else if (entry.endsWith('.json') && existsSync(join(root, entry))) Object.assign(servers, fromFile(join(root, entry)))
     else say('NOTE', `${dir}: MCP config ${entry} was not checked`)
   }
   for (const [name, server] of Object.entries<any>(servers)) {
