@@ -22,7 +22,7 @@ claude plugin install skill-meter@bl1nk-plugins
 | --- | --- |
 | `jev` | `jev_choice`, `jev_noul`, `jev_score` |
 | `LaunchDarkly` | ติดป้าย และเอาเข้า dataset (ต้อง login) |
-| `meter` | `send_turn` ส่ง trace, `list_misses` ค้นข้อที่เคยพลาด |
+| `meter` | `send_turn` ส่ง trace, `list_misses` ค้นข้อที่เคยพลาด, `show_board` แสดงเป็นบอร์ด (ในแอปที่รองรับ MCP Apps) |
 
 ## การประเมินด้วย jev
 

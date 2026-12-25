@@ -86,11 +86,16 @@ export async function call(name, args, options) {
   return decide(args.state, { q: { type, instructions: args.instructions, criteria } }, options)
 }
 
-async function handle({ id, method, params }, tools, run) {
+async function handle({ id, method, params }, tools, run, resources) {
   if (id === undefined) return // notifications need no answer
   const reply = body => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, ...body })}\n`)
-  if (method === 'initialize') return reply({ result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'jev-multi', version: '0.1.0' } } })
+  if (method === 'initialize') return reply({ result: { protocolVersion: params.protocolVersion, capabilities: { tools: {}, ...(resources.length > 0 && { resources: {} }) }, serverInfo: { name: 'jev-multi', version: '0.1.0' } } })
   if (method === 'ping') return reply({ result: {} })
+  if (method === 'resources/list') return reply({ result: { resources: resources.map(({ text, ...about }) => about) } })
+  if (method === 'resources/read') {
+    const found = resources.find(r => r.uri === params.uri)
+    return reply(found ? { result: { contents: [found] } } : { error: { code: -32002, message: 'resource not found' } })
+  }
   if (method === 'tools/list') return reply({ result: { tools } })
   if (method !== 'tools/call') return reply({ error: { code: -32601, message: 'method not found' } })
   try {
@@ -101,7 +106,7 @@ async function handle({ id, method, params }, tools, run) {
   }
 }
 
-export function serve(tools, run) {
+export function serve(tools, run, resources = []) {
   createInterface({ input: process.stdin }).on('line', line => {
     let message
     try {
@@ -109,7 +114,7 @@ export function serve(tools, run) {
     } catch {
       return
     }
-    handle(message, tools, run)
+    handle(message, tools, run, resources)
   })
 }
 

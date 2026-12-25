@@ -1,4 +1,4 @@
-// skill-meter's own MCP server: send a judged turn to LaunchDarkly, and list past misses.
+// skill-meter's own MCP server: send a judged turn to LaunchDarkly, list past misses, show them as a board.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { send } from './send.mjs'
@@ -10,7 +10,11 @@ const TOOLS = [
   { name: 'send_turn', description: 'Send one judged turn to LaunchDarkly as a trace. It includes what the person typed.',
     inputSchema: { type: 'object', properties: Object.fromEntries(fields.map(f => [f, str])), required: fields } },
   { name: 'list_misses', description: 'The latest turns the person or jev marked as misses in this project.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'show_board', description: 'Show the latest misses in this project as a board.', inputSchema: { type: 'object', properties: {} },
+    _meta: { ui: { resourceUri: 'ui://skill-meter/board' } } },
 ]
+const BOARD = { uri: 'ui://skill-meter/board', name: 'skill-meter board', mimeType: 'text/html;profile=mcp-app',
+  text: readFileSync(new URL('./board.html', import.meta.url), 'utf8') }
 const set = value => (value && !value.startsWith('${') ? value : '')
 
 export function misses(root) {
@@ -32,9 +36,9 @@ export function misses(root) {
 }
 
 serve(TOOLS, async (name, args) => {
-  if (name === 'list_misses') return misses(set(process.env.SKILL_METER_PROJECT) || process.cwd())
+  if (name === 'list_misses' || name === 'show_board') return misses(set(process.env.SKILL_METER_PROJECT) || process.cwd())
   if (name !== 'send_turn') throw new Error(`unknown tool ${name}`)
   const clientId = set(process.env.LD_CLIENT_ID)
   if (!clientId) throw new Error('ld_client_id is not set: nothing was sent')
   return send({ ...args, clientId })
-})
+}, [BOARD])
