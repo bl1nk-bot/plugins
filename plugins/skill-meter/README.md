@@ -5,9 +5,16 @@
 ## ติดตั้ง
 
 ```bash
-claude plugin marketplace add <path ของ repo นี้>
+claude plugin marketplace add bl1nk-bot/plugins
 claude plugin install skill-meter@bl1nk-plugins
 ```
+
+ตั้งค่า (ไม่บังคับ) ใส่ตอนติดตั้งด้วย `--config ชื่อ=ค่า` หรือสั่งใน Claude Code ว่า `/plugin configure skill-meter@bl1nk-plugins`
+
+| ชื่อ | ใช้ทำอะไร |
+| --- | --- |
+| `provider`, `api_key`, `base_url`, `model` | ผู้ให้บริการ `jev` |
+| `ld_client_id`, `ld_project`, `ld_environment`, `ld_dataset_id` | ส่งเทิร์นที่กด ✗ เข้า LaunchDarkly
 
 คำสั่ง: `/skill-mark`, `/skill-board`
 
