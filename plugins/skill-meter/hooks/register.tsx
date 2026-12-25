@@ -13,6 +13,8 @@ const SCAN = new URL('./scan-cli.mjs', (import.meta as unknown as { url: string 
 const JEV = new URL('../server.mjs', (import.meta as unknown as { url: string }).url).pathname
 const SEND = new URL('../send.mjs', (import.meta as unknown as { url: string }).url).pathname
 type Turn = { request: string; used: string; answer: string; jev: string }
+// The question writer: what neither jev nor the person writes, kept out of the chat.
+const WRITER = new URL('../question-writer.md', (import.meta as unknown as { url: string }).url).pathname
 const FIT = {
   type: 'choice',
   instructions: 'Were the skills and tools the agent used appropriate for what the person asked?',
@@ -116,14 +118,35 @@ async function judge($: EngineInterface, options: PluginOptions, turn: Turn | nu
   $.session.waitUntil(report($, options, turn, skill).catch(() => $.ui.status('skill-meter: LaunchDarkly did not take the turn')))
 }
 
+// A direct model call, not a subagent: nothing of it lands in the session.
+async function writeQuestions($: EngineInterface, state: string) {
+  const got = await $.model.complete({ model: 'claude-haiku-5-5', system: await $.fs.read(WRITER), maxTokens: 800, prompt: state })
+  if (!got.isAnswered) throw new Error('no questions written')
+  const questions = JSON.parse(got.text.slice(got.text.indexOf('{'), got.text.lastIndexOf('}') + 1)) as Record<string, typeof FIT>
+  return Object.fromEntries(Object.entries(questions).slice(0, 2))
+}
+
 async function judgeFit($: EngineInterface, request: string, used: string, answer: string) {
   const state = `<request>\n${request.slice(0, 1500)}\n</request>\n<used>\n${used}\n</used>\n<answer>\n${answer.slice(-1500)}\n</answer>`
-  const ran = await $.process.run(['node', '--use-env-proxy', JEV, 'decide'], { stdin: JSON.stringify({ state, questions: { fit: FIT } }) })
-  if (ran.exitCode !== 0) throw new Error(ran.stderr.slice(0, 200))
-  const a = JSON.parse(ran.stdout).answers.fit
-  await update($, fit, () => ({ verdict: a.choice, confidence: a.confidence, used }))
+  const decide = async (questions: Record<string, unknown>) => {
+    const ran = await $.process.run(['node', '--use-env-proxy', JEV, 'decide'], { stdin: JSON.stringify({ state, questions }) })
+    if (ran.exitCode !== 0) throw new Error(ran.stderr.slice(0, 200))
+    return JSON.parse(ran.stdout).answers
+  }
+  // A writer that fails or writes a bad question must not cost the fixed one.
+  const written = await writeQuestions($, state).catch(() => ({}))
+  const all = { fit: FIT, ...written }
+  const answers = await decide(all).catch(() => decide({ fit: FIT }))
+  const a = answers.fit
+  const more = Object.entries(written as Record<string, { type: string; instructions: string; criteria: unknown }>).flatMap(([id, q]) => {
+    const got = answers[id]
+    if (!got) return []
+    const value = q.type === 'choice' ? got.choice : q.type === 'noul' ? (got.noul >= 0.5 ? 'yes' : 'no') : `${got.score}/${(q.criteria as unknown[]).length - 1}`
+    return [`${q.instructions} ${value}`]
+  })
+  await update($, fit, () => ({ verdict: a.choice, confidence: a.confidence, used, more }))
   if (a.choice !== 'fit' && a.confidence >= 0.75) await addMark($, { skill: used, by: 'jev', note: a.choice })
-  return `${a.choice} ${a.confidence}`
+  return JSON.stringify({ questions: all, answers })
 }
 
 export const register: Register = (on, options) => {
@@ -243,6 +266,7 @@ export const register: Register = (on, options) => {
             jev: {judged.verdict === 'fit' ? '✓' : '✗'} {judged.verdict} {Math.round(judged.confidence * 100)}% · {judged.used}
           </Text>
         )}
+        {judged?.more.map(line => <Text key={line} dimColor wrap="truncate-end">{line}</Text>)}
         {below}
       </Box>
     )

@@ -185,3 +185,28 @@ test('a turn marked not worth is sent, labelled and added to the dataset', { opt
   expect(calls.join()).toContain('create-trace-annotation')
   expect(calls.join()).toContain('create-trace-promotion')
 })
+
+test('the writer asks jev its own question about the turn', async ($, on) => {
+  let asked = ''
+  on('env.get', () => ({ value: '/h' }))
+  on('session.id', () => ({ value: 's' }))
+  on('session.repo', () => ({ value: { root: '/r' } }) as never)
+  on('fs.list', () => ({ value: [] }) as never)
+  on('fs.read', () => ({ value: 'write questions' }))
+  on('model.complete', () => ({ value: { isAnswered: true, text: '```json\n{"used_it":{"type":"noul","instructions":"Was it read?","criteria":{"true":"a","false":"b"}}}\n```', usage: { input_tokens: 1, output_tokens: 1 } } }) as never)
+  on('process.run', (_, e) => {
+    const run = e as unknown as { argv?: string[]; stdin?: string; options?: { stdin?: string } }
+    if ((run.argv ?? []).includes('decide')) asked = run.stdin ?? run.options?.stdin ?? JSON.stringify(e)
+    return { value: { exitCode: 0, stdout: JSON.stringify({ answers: { fit: { choice: 'fit', confidence: 1 }, used_it: { noul: 0.1 } } }), stderr: '' } } as never
+  })
+  on('prompt.submit', (_, e) => ({ text: e.text }) as never)
+  on('tool.call', () => ({ result: {} }) as never)
+  on('turn.complete', () => ({ text: '' }))
+
+  await $.prompt.submit({ text: 'อ่านสกิล', origin: { kind: 'composer' } } as never)
+  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', answer: 'done' })
+  await new Promise<void>(done => (globalThis as unknown as { setTimeout: (f: () => void, ms: number) => void }).setTimeout(done, 50))
+
+  expect(asked).toContain('Was it read?')
+})
