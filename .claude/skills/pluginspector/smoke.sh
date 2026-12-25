@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # smoke.sh [repo] [plugin] ตรวจ marketplace repo และลองติดตั้งจาก working tree ลง config ชั่วคราว
 set -uo pipefail
+self=$(realpath "$0")
 cd "${1:-$(dirname "$0")/../../..}" || exit 1
 only=${2:-}
 [ -f .claude-plugin/marketplace.json ] || { echo "ไม่มี .claude-plugin/marketplace.json ใน $PWD"; exit 1; }
@@ -23,6 +24,11 @@ for dir in plugins/${only:-*}/; do
   tests=$(find "$dir" -name '*.test.mjs' -not -path '*/node_modules/*')
   [ -n "$tests" ] && check "node tests: $dir" node --test $tests
   [ -f "$dir/hooks/register.test.tsx" ] && check "claude plugin test: $dir" claude plugin test "$dir"
+done
+
+probe=$(cd "$(dirname "$self")" && pwd)/probe-mcp.mjs
+for dir in plugins/${only:-*}/; do
+  [ -f "$dir.mcp.json" ] && check "mcp servers answer: ${dir%/}" node "$probe" "$dir"
 done
 
 config=$(mktemp -d); trap 'rm -rf "$config"' EXIT
