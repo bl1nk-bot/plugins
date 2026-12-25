@@ -19,5 +19,6 @@ test('a broken plugin gets an error, warns and a note, and exits 1', () => {
   expect(out).toContain('ERROR  plugins/Bad_one: MCP x listed no tools')
   expect(out).toContain('WARN  plugins/Bad_one/skills/a: name does not match its folder')
   expect(out).toContain('NOTE  plugins/Bad_one: no README.md')
+  expect(out).toContain('WARN  plugins/Bad_one: plugin.json has no network.hosts')
   expect(ran.exitCode).toBe(1)
 }, 120000)

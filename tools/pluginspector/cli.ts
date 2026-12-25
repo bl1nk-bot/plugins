@@ -97,6 +97,7 @@ for (const plugin of dirs(join(repo, 'plugins')).filter(name => !only || name ==
   if (existsSync(join(repo, dir, 'hooks/register.test.tsx'))) check(`claude plugin test: ${dir}`, ['claude', 'plugin', 'test', dir])
   if (existsSync(join(repo, dir, '.mcp.json'))) probe(dir)
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(plugin)) say('WARN', `${dir}: plugin folder name is not kebab-case`)
+  if (!Array.isArray(json(join(repo, dir, '.claude-plugin/plugin.json')).network?.hosts)) say('WARN', `${dir}: plugin.json has no network.hosts (use [] when it calls nothing)`)
   if (!listed.includes(plugin)) say('WARN', `${dir}: not registered in marketplace.json`)
   if (!existsSync(join(repo, dir, 'README.md'))) say('NOTE', `${dir}: no README.md`)
   for (const skill of dirs(join(repo, dir, 'skills'))) {

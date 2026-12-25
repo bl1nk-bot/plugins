@@ -6,5 +6,10 @@
   "author": {
     "name": "Dollawatt Chidjai"
   },
-  "repository": "https://github.com/bl1nk-bot/plugins"
+  "repository": "https://github.com/bl1nk-bot/plugins",
+  "network": {
+    "hosts": [
+      "registry.npmjs.org"
+    ]
+  }
 }
