@@ -103,7 +103,8 @@ async function probe(dir: string) {
   const expand = (text: string) => String(text).replace(/\$\{([^}:]+)(?::-([^}]*))?\}/g, (_, name, fallback = '') =>
     name === 'CLAUDE_PLUGIN_ROOT' ? root : name.startsWith('user_config.') ? '' : process.env[name] ?? fallback)
   const file = join(root, '.mcp.json')
-  const inline = json(join(root, '.claude-plugin/plugin.json')).mcpServers
+  const manifest = join(root, '.claude-plugin/plugin.json')
+  const inline = existsSync(manifest) ? json(manifest).mcpServers : undefined
   // mcpServers is an object, a JSON file path, or a list of either.
   let servers: Record<string, any> = existsSync(file) ? { ...json(file).mcpServers } : {}
   for (const entry of [inline ?? []].flat()) {
@@ -143,15 +144,20 @@ check('claude plugin validate: marketplace', ['claude', 'plugin', 'validate', '.
 const found = new Map<string, string>(dirs(join(repo, 'plugins')).map(name => [`plugins/${name}`, name]))
 for (const p of market.plugins ?? []) if (typeof p.source === 'string') found.set(p.source.replace(/^\.\//, '').replace(/\/$/, '') || '.', p.name)
 for (const [dir, plugin] of [...found].filter(([, name]) => !only || name === only)) {
-  if (!existsSync(join(repo, dir, '.claude-plugin/plugin.json'))) continue
-  if (fix) addLicense(dir)
-  check(`claude plugin validate: ${dir}`, ['claude', 'plugin', 'validate', dir])
+  // A listed source needs no plugin.json (strict: false), and its tests and servers still count.
+  const manifest = join(repo, dir, '.claude-plugin/plugin.json')
+  const hasManifest = existsSync(manifest)
+  if (!hasManifest && !(listed.includes(plugin) && existsSync(join(repo, dir)))) continue
+  if (hasManifest) {
+    if (fix) addLicense(dir)
+    check(`claude plugin validate: ${dir}`, ['claude', 'plugin', 'validate', dir])
+  }
   const tests = [...new Bun.Glob('**/*.test.mjs').scanSync({ cwd: join(repo, dir) })].filter(f => !f.includes('node_modules'))
   if (tests.length) check(`node tests: ${dir}`, ['node', '--test', ...tests.map(f => join(dir, f))])
   if (existsSync(join(repo, dir, 'hooks/register.test.tsx'))) check(`claude plugin test: ${dir}`, ['claude', 'plugin', 'test', dir])
   await probe(dir)
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(basename(resolve(repo, dir)))) say('WARN', `${dir}: plugin folder name is not kebab-case`)
-  if (!Array.isArray(json(join(repo, dir, '.claude-plugin/plugin.json')).network?.hosts)) say('WARN', `${dir}: plugin.json has no network.hosts (use [] when it calls nothing)`)
+  if (hasManifest && !Array.isArray(json(manifest).network?.hosts)) say('WARN', `${dir}: plugin.json has no network.hosts (use [] when it calls nothing)`)
   if (!listed.includes(plugin)) say('WARN', `${dir}: not registered in marketplace.json`)
   if (!existsSync(join(repo, dir, 'README.md'))) say('NOTE', `${dir}: no README.md`)
   for (const skill of dirs(join(repo, dir, 'skills'))) {
