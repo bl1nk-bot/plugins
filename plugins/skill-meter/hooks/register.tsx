@@ -8,9 +8,10 @@ const skills = atom({ plugin: 'skill-meter', key: 'loaded' } as const, {} as Ski
 const verdicts = atom({ plugin: 'skill-meter', key: 'verdicts' } as const, {} as Verdicts)
 const fit = atom({ plugin: 'skill-meter', key: 'fit' } as const, null as Fit | null)
 // A Windows file URL's pathname is /C:/..., which nothing opens.
-const filePath = (pathname: string) => decodeURIComponent(pathname).replace(/^\/(?=[A-Za-z]:)/, '')
+// A network share's server name is the host, not part of the pathname.
+const filePath = ({ host, pathname }: URL) => (host ? `//${host}` : '') + decodeURIComponent(pathname).replace(/^\/(?=[A-Za-z]:)/, '')
 // shortcut: needs `node` on PATH; a session without it keeps the last counts.
-const SCAN = filePath(new URL('./scan-cli.mjs', (import.meta as unknown as { url: string }).url).pathname)
+const SCAN = filePath(new URL('./scan-cli.mjs', (import.meta as unknown as { url: string }).url))
 type Turn = { request: string; used: string; answer: string; jev: string }
 // The evaluator writes the questions and asks jev over MCP; this module only nudges and reads the answers.
 const EVALUATOR = 'skill-meter:skill-evaluator'
@@ -78,7 +79,7 @@ async function listMarks($: EngineInterface) {
   return rows.sort().join('\n') || 'ยังไม่มีมาร์ก'
 }
 
-const AGENT = filePath(new URL('../agents/skill-evaluator.md', (import.meta as unknown as { url: string }).url).pathname)
+const AGENT = filePath(new URL('../agents/skill-evaluator.md', (import.meta as unknown as { url: string }).url))
 const DATASET = 'skill-meter misses'
 
 // One tool call on a server this plugin's manifest lists, as text.
