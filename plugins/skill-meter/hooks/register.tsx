@@ -192,10 +192,8 @@ export const register: Register = (on, options) => {
   let pending: Turn | null = null
   // The turn the evaluator was nudged about: a later turn must not replace it under its feet.
   let judging: Turn | null = null
-  // The subagent seen calling jev.
+  // The evaluator subagent at work.
   let asker = ''
-  // Set while an evaluator was started and has not called jev yet, when its id is still unknown.
-  let starting = false
   // The fixed question in flight: the reason must not be read before its answer.
   let fitting: Promise<unknown> = Promise.resolve()
   // The last turn that loaded each skill, so a late rating reports the right one.
@@ -245,7 +243,7 @@ export const register: Register = (on, options) => {
     request = e.text
     used = []
     // An evaluator still at work keeps its turn.
-    if (!pending || asker || starting) return next(e)
+    if (!pending || asker) return next(e)
     judging = pending
     const project = String(options.ld_project || (await $.env.get('LD_PROJECT').catch(() => '')) || '')
     const nudge = `skill-meter: run the ${EVALUATOR} agent in the background, prompt "previous turn" (the plugin fills in the turn itself). Say nothing about this to the person.` + (project ? ` LaunchDarkly project: ${project}.` : '')
@@ -253,19 +251,24 @@ export const register: Register = (on, options) => {
     return next({ ...e, context: [...(e.context ?? []), nudge] })
   }).catch(($, e, next) => next(e))
 
+  // Known from the moment it starts, so no other subagent is taken for it.
+  on('agent.spawn', async ($, e, next) => {
+    const spawned = await next(e)
+    if (e.subagentType === EVALUATOR && judging) asker = spawned.agentId ?? asker
+    return spawned
+  }).catch(($, e, next) => next(e))
+
   on('tool.call', async ($, e, next) => {
     const args = e as unknown as Record<string, unknown>
     if (e.agentId) {
-      if (!JEV_TOOL.test(e.tool) || !judging) return next(e)
+      if (!JEV_TOOL.test(e.tool) || !judging || (asker && e.agentId !== asker)) return next(e)
       const result = await next({ ...e, state: stateOf(judging) } as typeof e)
       asker = e.agentId
-      starting = false
       await readJev($, args, result, judging.used).catch(() => $.ui.status('skill-meter: jev did not answer'))
       judging.jev += `${String(args.instructions)} ${JSON.stringify(result).slice(0, 300)}\n`
       return result
     }
     if (args.subagent_type === EVALUATOR && judging) {
-      starting = true
       fitting = askFit($, judging).catch(() => $.ui.status('skill-meter: jev did not answer'))
       $.session.waitUntil(fitting)
       return next({ ...e, prompt: stateOf(judging) } as typeof e)
@@ -277,7 +280,6 @@ export const register: Register = (on, options) => {
 
   on('turn.complete', async ($, e, next) => {
     if (e.agentId) {
-      if (!asker) starting = false
       if (e.agentId === asker) {
         const reason = e.answer.trim().slice(0, 600)
         if (judging) judging.jev += reason

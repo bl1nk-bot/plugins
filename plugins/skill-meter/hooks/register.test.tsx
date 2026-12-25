@@ -40,6 +40,7 @@ test('the next message nudges the evaluator, and the jev answers it gets show', 
   on('mcp.connect', () => ({ value: { isConnected: true, server: 'jev' } }) as never)
   on('mcp.call', () => ({ value: { content: [{ type: 'text', text: JSON.stringify({ answers: { q: { choice: 'overkill', confidence: 0.9 } } }) }] } }) as never)
   on('turn.complete', () => ({ text: '' }))
+  on('agent.spawn', () => ({ model: 'm', agentId: 'a' }) as never)
 
   await $.prompt.submit({ text: 'บวกเลขให้หน่อย', origin: { kind: 'composer' } } as never)
   await $.tool.call({ tool: 'Bash', command: 'ls' })
@@ -50,7 +51,9 @@ test('the next message nudges the evaluator, and the jev answers it gets show', 
   expect(seen.join()).toContain('บวกเลขให้หน่อย')
   expect(seen.join()).toContain('Bash×1')
 
-  // A turn finished while the evaluator is still starting must not take its place.
+  // A turn finished while the evaluator is still starting must not take its place, even if another subagent ends first.
+  await $.agent.spawn({ subagentType: 'skill-meter:skill-evaluator', prompt: 'p', description: 'd' } as never)
+  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 'o', reason: 'answer', answer: 'x', agentId: 'other' } as never)
   await $.tool.call({ tool: 'Read', file_path: '/x' })
   await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't2', reason: 'answer', answer: 'done' })
   context = ''
