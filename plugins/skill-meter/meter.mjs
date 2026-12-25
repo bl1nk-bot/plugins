@@ -23,8 +23,13 @@ const GUIDES = [
   guide('setup', 'Read to install or configure skill-meter.'),
   guide('network', 'Read when a skill-meter server or tool fails to connect or a host is blocked.'),
   guide('graph', 'Read to create or check the LaunchDarkly agent graph and configs.'),
-  guide('memory', 'Read before saving, searching or forgetting past misses.'),
-  guide('use', 'Read before judging turns, using past misses or sending to LaunchDarkly.'),
+  guide('workflows', 'Start here for a skill-meter task: it routes to one short workflow. Do not load every guide.'),
+  guide('workflows/evaluate-turn', 'Use when nudged to evaluate the previous turn.'),
+  guide('workflows/report-miss', 'Use when the person marks a skill not worth it.'),
+  guide('workflows/review-misses', 'Use to look up how similar work failed before.'),
+  guide('tools', 'Complete argument examples and result shapes for every jev and meter tool.'),
+  guide('formats', 'The marks file, trace attributes and dataset rows.'),
+  guide('when', 'When to evaluate, when to send data out, when to ask first.'),
 ]
 const set = value => (value && !value.startsWith('${') ? value : '')
 
@@ -51,4 +56,4 @@ serve(TOOLS, async (name, args) => {
   if (name !== 'send_turn') throw new Error(`unknown tool ${name}`)
   if (!args.clientSideId) throw new Error('send_turn needs clientSideId: call LaunchDarkly get-environment first.')
   return send({ ...args, clientId: args.clientSideId })
-}, [BOARD, ...GUIDES], 'skill-meter guides are resources: skill-meter://guides/setup, /network (a host is blocked or a server fails), /graph (LaunchDarkly configs), /memory (past misses), /use. Read the matching one before acting.')
+}, [BOARD, ...GUIDES], 'skill-meter guides are resources. Start at skill-meter://guides/workflows and read only the one that matches. Arguments: /guides/tools. A server fails or a host is blocked: /guides/network.')

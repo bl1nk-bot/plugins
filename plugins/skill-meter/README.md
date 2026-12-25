@@ -47,7 +47,7 @@ login MCP `LaunchDarkly` แล้วตั้ง `ld_project` เทิร์�
 
 ## คู่มือให้เอเจนต์
 
-MCP `meter` มี resources `skill-meter://guides/setup`, `/network`, `/graph`, `/memory`, `/use` เอเจนต์อ่านได้เองตอนต้องใช้
+MCP `meter` มี resources `skill-meter://guides/`: `workflows` (เริ่มที่นี่), `workflows/*`, `tools`, `formats`, `when`, `setup`, `network`, `graph` เอเจนต์อ่านได้เองตอนต้องใช้
 
 ## Host ที่ต้องเปิด
 

@@ -75,7 +75,7 @@ export async function decide(state, questions, { env = process.env, fetcher = fe
 const str = { type: 'string' }
 const tool = (name, description, properties, required) => ({ name, description, inputSchema: { type: 'object', properties, required } })
 const TOOLS = [
-  tool('jev_choice', 'Pick one option. criteria is a JSON object: option -> what it means.', { state: str, instructions: str, criteria: str }, ['state', 'instructions', 'criteria']),
+  tool('jev_choice', 'Pick one option. criteria is a JSON object: option -> what it means. Examples: meter resource skill-meter://guides/tools.', { state: str, instructions: str, criteria: str }, ['state', 'instructions', 'criteria']),
   tool('jev_noul', 'Yes or no, as a probability.', { state: str, instructions: str, true_desc: str, false_desc: str }, ['state', 'instructions']),
   tool('jev_score', 'Rate on ordered levels. criteria is a JSON array of level descriptions.', { state: str, instructions: str, criteria: str }, ['state', 'instructions', 'criteria']),
   tool('jev_ask', 'Several questions on one state. questions is a JSON object: id -> {type, instructions, criteria}.', { state: str, questions: str }, ['state', 'questions']),
