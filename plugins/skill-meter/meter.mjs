@@ -17,17 +17,10 @@ const BOARD = { uri: 'ui://skill-meter/board', name: 'skill-meter board', mimeTy
   // The same hosts as plugin.json network.hosts, where an MCP Apps host reads them.
   _meta: { ui: { csp: { connectDomains: JSON.parse(readFileSync(new URL('./.claude-plugin/plugin.json', import.meta.url), 'utf8')).network.hosts.map(h => `https://${h}`) } } },
   text: readFileSync(new URL('./board.html', import.meta.url), 'utf8') }
-// The person picks these from the host app's list: titles and descriptions speak to them.
-const guide = (name, title, description) => ({ uri: `skill-meter://guides/${name}`, name: `skill-meter ${name}`, title, description, mimeType: 'text/markdown',
-  text: readFileSync(new URL(`./guides/${name}.md`, import.meta.url), 'utf8') })
-const GUIDES = [
-  guide('setup', 'ติดตั้งและตั้งค่า', 'แนบเมื่อจะติดตั้ง หรือใส่ key ของ jev และเปิดใช้ LaunchDarkly'),
-  guide('network', 'ต่อไม่ติด หรือ host ถูกบล็อก', 'แนบเมื่อเจอ 403 หรือ ERR_PROXY_TUNNEL เพื่อดูว่าต้องเปิด host ไหน'),
-  guide('report-miss', 'มาร์กข้อที่พลาด', 'แนบเมื่ออยากรู้ว่ากด ✗ แล้วอะไรถูกบันทึกและส่งไปไหน'),
-  guide('when', 'ประเมินและส่งข้อมูลเมื่อไร', 'แนบเมื่ออยากรู้ว่าปลั๊กอินทำอะไรเองบ้าง และอะไรต้องถามคุณก่อน'),
-  guide('tools', 'ตัวอย่างการเรียก tool', 'แนบเมื่อจะสั่งให้เรียก jev หรือ meter เอง'),
-  guide('formats', 'รูปแบบข้อมูลที่เก็บ', 'แนบเมื่อจะอ่านหรือย้ายข้อมูลมาร์ก trace หรือ dataset'),
-]
+// For the person to attach from their app: the README is the one help page.
+const DOCS = { uri: 'skill-meter://docs', name: 'skill-meter-docs', title: 'คู่มือ skill-meter',
+  description: 'ติดตั้ง ต่อ jev และ LaunchDarkly ข้อมูลออกไปไหน tools ขีดจำกัด และแก้ปัญหา', mimeType: 'text/markdown',
+  text: readFileSync(new URL('./README.md', import.meta.url), 'utf8') }
 const set = value => (value && !value.startsWith('${') ? value : '')
 
 export function misses(root) {
@@ -53,4 +46,4 @@ serve(TOOLS, async (name, args) => {
   if (name !== 'send_turn') throw new Error(`unknown tool ${name}`)
   if (!args.clientSideId) throw new Error('send_turn needs clientSideId: call LaunchDarkly get-environment first.')
   return send({ ...args, clientId: args.clientSideId })
-}, [BOARD, ...GUIDES])
+}, [BOARD, DOCS])
