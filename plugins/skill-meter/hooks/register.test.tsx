@@ -160,13 +160,16 @@ test('a turn marked not worth is sent, labelled and added to the dataset', { opt
   on('process.run', (_, e) => {
     const run = e as unknown as { argv?: string[]; stdin?: string; options?: { stdin?: string } }
     const argv = run.argv ?? []
-    if (argv.some(a => a.endsWith('send.mjs'))) sent = run.stdin ?? run.options?.stdin ?? JSON.stringify(e)
-    const stdout = argv.some(a => a.endsWith('scan-cli.mjs')) ? LOAD : JSON.stringify({ traceId: 't', spanId: 'p', at: '2026-01-01T00:00:00Z' })
+    const stdout = argv.some(a => a.endsWith('scan-cli.mjs')) ? LOAD : ''
     return { value: { exitCode: 0, stdout, stderr: '' } } as never
   })
+  on('mcp.connect', (_, e) => ({ value: { isConnected: true, server: (e as unknown as { server: string }).server } }) as never)
   on('mcp.call', (_, e) => {
-    calls.push(JSON.stringify(e))
-    return { value: { content: [] } } as never
+    const call = JSON.stringify(e)
+    calls.push(call)
+    if (call.includes('send_turn')) sent = call
+    const text = JSON.stringify({ traceId: 't', spanId: 'p', at: '2026-01-01T00:00:00Z' })
+    return { value: { content: [{ type: 'text', text }] } } as never
   })
   on('prompt.submit', (_, e) => ({ text: e.text }) as never)
   on('tool.call', () => ({ result: {} }) as never)

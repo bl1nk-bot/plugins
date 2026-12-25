@@ -86,35 +86,22 @@ export async function call(name, args, options) {
   return decide(args.state, { q: { type, instructions: args.instructions, criteria } }, options)
 }
 
-async function handle({ id, method, params }) {
+async function handle({ id, method, params }, tools, run) {
   if (id === undefined) return // notifications need no answer
   const reply = body => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, ...body })}\n`)
   if (method === 'initialize') return reply({ result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'jev-multi', version: '0.1.0' } } })
   if (method === 'ping') return reply({ result: {} })
-  if (method === 'tools/list') return reply({ result: { tools: TOOLS } })
+  if (method === 'tools/list') return reply({ result: { tools } })
   if (method !== 'tools/call') return reply({ error: { code: -32601, message: 'method not found' } })
   try {
-    const result = await call(params.name, params.arguments ?? {})
+    const result = await run(params.name, params.arguments ?? {})
     reply({ result: { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] } })
   } catch (error) {
     reply({ result: { content: [{ type: 'text', text: error.message }], isError: true } })
   }
 }
 
-const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
-
-// `node server.mjs decide` reads {state, questions} on stdin, for callers that are not MCP clients.
-if (isMain && process.argv[2] === 'decide') {
-  let input = ''
-  for await (const chunk of process.stdin) input += chunk
-  try {
-    const { state, questions } = JSON.parse(input)
-    console.log(JSON.stringify(await decide(state, questions)))
-  } catch (error) {
-    console.error(error.message)
-    process.exitCode = 1
-  }
-} else if (isMain) {
+export function serve(tools, run) {
   createInterface({ input: process.stdin }).on('line', line => {
     let message
     try {
@@ -122,6 +109,10 @@ if (isMain && process.argv[2] === 'decide') {
     } catch {
       return
     }
-    handle(message)
+    handle(message, tools, run)
   })
 }
+
+const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+
+if (isMain) serve(TOOLS, call)

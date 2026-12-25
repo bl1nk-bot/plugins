@@ -9,7 +9,6 @@ const verdicts = atom({ plugin: 'skill-meter', key: 'verdicts' } as const, {} as
 const fit = atom({ plugin: 'skill-meter', key: 'fit' } as const, null as Fit | null)
 // shortcut: needs `node` on PATH; a session without it keeps the last counts.
 const SCAN = new URL('./scan-cli.mjs', (import.meta as unknown as { url: string }).url).pathname
-const SEND = new URL('../send.mjs', (import.meta as unknown as { url: string }).url).pathname
 type Turn = { request: string; used: string; answer: string; jev: string }
 // The evaluator writes the questions and asks jev over MCP; this module only nudges and reads the answers.
 const EVALUATOR = 'skill-meter:skill-evaluator'
@@ -73,14 +72,17 @@ async function listMarks($: EngineInterface) {
 
 // A turn marked not worth goes to LaunchDarkly: trace now, label and dataset row once it is indexed.
 async function report($: EngineInterface, options: PluginOptions, turn: Turn, skill: string) {
-  const ran = await $.process.run(['node', '--use-env-proxy', SEND], { stdin: JSON.stringify({ clientId: options.ld_client_id, skill, ...turn }) })
-  if (ran.exitCode !== 0) throw new Error(ran.stderr.slice(0, 200))
-  const sent = JSON.parse(ran.stdout) as { traceId: string; spanId: string; at: string }
-  const where = { projectKey: options.ld_project || 'default', environmentKey: options.ld_environment || 'test', traceId: sent.traceId, spanId: sent.spanId }
-  const call = async (tool: string, args: Record<string, unknown>) => {
-    const got = await $.mcp.call('LaunchDarkly', tool, { ...where, ...args })
-    if ((got as { isError?: boolean }).isError) throw new Error(`${tool} failed`)
+  // The plugin's own servers, by their manifest keys.
+  const mcp = async (key: string, tool: string, args: Record<string, unknown>) => {
+    const to = await $.mcp.connect(key)
+    if (!to.isConnected) throw new Error(`${key} is not connected`)
+    const got = (await $.mcp.call(to.server, tool, args)) as { isError?: boolean; content?: readonly { text?: string }[] }
+    if (got.isError) throw new Error(`${tool} failed`)
+    return (got.content ?? []).map(b => b.text ?? '').join('')
   }
+  const sent = JSON.parse(await mcp('meter', 'send_turn', { skill, ...turn })) as { traceId: string; spanId: string; at: string }
+  const where = { projectKey: options.ld_project || 'default', environmentKey: options.ld_environment || 'test', traceId: sent.traceId, spanId: sent.spanId }
+  const call = (tool: string, args: Record<string, unknown>) => mcp('LaunchDarkly', tool, { ...where, ...args })
   // Indexing takes minutes: keep trying for about eight.
   for (let tries = 1; ; tries++) {
     await $.clock.sleep(60_000)
