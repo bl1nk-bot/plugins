@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark }
+  body { margin: 0; padding: 12px; font: 14px system-ui, sans-serif }
+  table { width: 100%; border-collapse: collapse }
+  th, td { padding: 6px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent) }
+</style>
+<p id="state">กำลังโหลด</p>
+<table hidden><thead><tr><th>เวลา</th><th>สกิล</th><th>ใครมาร์ก</th><th>โน้ต</th></tr></thead><tbody></tbody></table>
+<script>
+  const post = message => parent.postMessage({ jsonrpc: '2.0', ...message }, '*')
+  const size = () => post({ method: 'ui/notifications/size-changed', params: { height: document.documentElement.scrollHeight } })
+  addEventListener('message', ({ source, data }) => {
+    if (source !== parent) return
+    if (data.id === 1) return post({ method: 'ui/notifications/initialized' })
+    if (data.method !== 'ui/notifications/tool-result') return
+    const { isError, content } = data.params
+    let rows
+    try { rows = JSON.parse(content[0].text) } catch {}
+    if (isError || !Array.isArray(rows)) {
+      // Rows from an earlier result must not stand beside an error.
+      document.querySelector('table').hidden = true
+      document.getElementById('state').textContent = content[0]?.text || 'อ่านข้อมูลไม่ได้'
+      return size()
+    }
+    const body = document.querySelector('tbody')
+    body.replaceChildren(...rows.map(row => {
+      const tr = document.createElement('tr')
+      for (const key of ['at', 'skill', 'by', 'note']) tr.insertCell().textContent = String(row[key] ?? '').slice(0, key === 'at' ? 10 : 300)
+      return tr
+    }))
+    document.querySelector('table').hidden = rows.length === 0
+    document.getElementById('state').textContent = rows.length ? `พลาดล่าสุด ${rows.length} ข้อ` : 'ยังไม่มีข้อที่พลาด'
+    size()
+  })
+  post({ id: 1, method: 'ui/initialize', params: { protocolVersion: '2026-01-26', appInfo: { name: 'skill-meter', version: '0.1.0' }, appCapabilities: {} } })
+</script>

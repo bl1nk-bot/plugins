@@ -2,6 +2,67 @@
 
 เพิ่มปลั๊กอินใหม่ภายใต้ `plugins/` และลงทะเบียนปลั๊กอินใน `.cursor-plugin/marketplace.json`
 
+
+## Claude Code
+
+ทำเพิ่มจากขั้นตอนของ Cursor ด้านล่าง หรือทำอย่างเดียวถ้าปลั๊กอินใช้กับ Claude Code เท่านั้น
+
+### C1. Manifest
+
+`plugins/my-new-plugin/.claude-plugin/plugin.json`
+
+```json
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "my-new-plugin",
+  "version": "0.1.0",
+  "description": "ปลั๊กอินนี้ทำอะไร",
+  "author": { "name": "ชื่อผู้เขียน" },
+  "network": { "hosts": [] }
+}
+```
+
+ใส่ `network.hosts` ทุกปลั๊กอิน คือ host ที่ปลั๊กอินเรียกออกไป ถ้าไม่เรียกอะไรใส่ `[]`
+
+### C2. ส่วนประกอบ
+
+| ส่วน | ที่อยู่ | ต่างจาก Cursor |
+| --- | --- | --- |
+| skills | `skills/<name>/SKILL.md` | เหมือนกัน |
+| agents | `agents/*.md` | เหมือนกัน |
+| commands | `commands/*.md` | เหมือนกัน |
+| hooks | `hooks/hooks.json` | ชื่อ event คนละชุด (Claude: `PreToolUse`, `SessionEnd`) ส่วนของ Cursor เช่น `beforeShellExecution`, `sessionEnd` จะถูกข้าม |
+| MCP | `.mcp.json` หรือ `mcpServers` ใน `plugin.json` | Cursor ใช้ `mcp.json` |
+| rules | ไม่มี | `.mdc` ใช้ได้เฉพาะ Cursor |
+
+### C3. ลงทะเบียน
+
+เพิ่มใน `.claude-plugin/marketplace.json`:
+
+```json
+{ "name": "my-new-plugin", "source": "./plugins/my-new-plugin", "description": "ปลั๊กอินนี้ทำอะไร" }
+```
+
+### C4. ตรวจ
+
+ต้องมี `node`, `claude` และ `bun`
+
+```bash
+node scripts/validate-claude.mjs
+```
+
+สคีมาอยู่ที่ `schema/claude.schema.plugin.json` และ `schema/claude.schema.marketplace.json` คัดลอกมาจาก [SchemaStore](https://www.schemastore.org/)
+
+ก่อนส่งเข้า plugin directory ของ Claude:
+
+```bash
+claude plugin validate plugins/my-new-plugin --profile directory
+```
+
+---
+
+## Cursor
+
 ## 1. Create plugin directory
 
 สร้างโฟลเดอร์ใหม่:

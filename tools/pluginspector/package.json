@@ -1,0 +1,10 @@
+{
+  "name": "@bl1nk-bot/pluginspector",
+  "version": "0.1.0",
+  "description": "Test a Claude Code plugin marketplace by running it: validators, tests, MCP servers and a throwaway install",
+  "type": "module",
+  "private": true,
+  "bin": { "pluginspector": "./cli.ts" },
+  "scripts": { "test": "bun test" },
+  "engines": { "bun": ">=1.2" }
+}

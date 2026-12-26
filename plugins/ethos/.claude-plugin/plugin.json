@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ethos",
+  "version": "0.1.0",
+  "description": "เขียน สำรวจ และจัดการ ethos.md ของ AI agent",
+  "author": {
+    "name": "Dollawatt Chidjai"
+  },
+  "repository": "https://github.com/bl1nk-bot/plugins",
+  "network": {
+    "hosts": []
+  },
+  "license": "MIT"
+}

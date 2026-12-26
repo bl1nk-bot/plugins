@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "skill-meter",
+  "version": "0.1.0",
+  "description": "Band above the prompt: skills used, tokens, your worth/not-worth marks, and jev judging whether the tools fit the request",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "provider": {
+      "type": "string",
+      "title": "Provider",
+      "description": "neon, typesafe or custom (any endpoint that serves jev). Empty: neon if its gateway token is set and no key is given, else typesafe."
+    },
+    "api_key": {
+      "type": "string",
+      "title": "API key",
+      "sensitive": true,
+      "description": "Key for the provider."
+    },
+    "base_url": {
+      "type": "string",
+      "title": "Endpoint",
+      "description": "Full systemone URL. Required for custom; empty uses the provider default."
+    },
+    "model": {
+      "type": "string",
+      "title": "Model",
+      "description": "Empty uses the provider default."
+    },
+    "ld_project": {
+      "type": "string",
+      "title": "LaunchDarkly project",
+      "description": "Set it to use this LaunchDarkly project: the plugin creates its configs, graph and dataset there, and sends a turn you mark not worth, including what you typed. Empty: nothing is created or sent. Sign in to the LaunchDarkly MCP server; no key or ID is needed."
+    },
+    "ld_environment": {
+      "type": "string",
+      "title": "LaunchDarkly environment",
+      "description": "Environment key. Empty: test."
+    },
+    "ld_dataset_id": {
+      "type": "string",
+      "title": "LaunchDarkly dataset ID",
+      "description": "Empty: the plugin finds or creates the dataset \"skill-meter misses\"."
+    }
+  },
+  "author": {
+    "name": "Dollawatt Chidjai"
+  },
+  "repository": "https://github.com/bl1nk-bot/plugins",
+  "network": {
+    "hosts": [
+      "api.typesafe.ai",
+      "*.aws.neon.tech",
+      "mcp.launchdarkly.com",
+      "app.launchdarkly.com",
+      "otel.observability.app.launchdarkly.com"
+    ]
+  },
+  "license": "MIT"
+}

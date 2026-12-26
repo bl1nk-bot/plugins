@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "bl1nk-work",
+  "version": "0.1.0",
+  "description": "สกิลแปลเอกสารอังกฤษเป็นไทย",
+  "author": {
+    "name": "Dollawatt Chidjai"
+  },
+  "repository": "https://github.com/bl1nk-bot/plugins",
+  "network": {
+    "hosts": []
+  },
+  "license": "MIT"
+}

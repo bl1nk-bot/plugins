@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "agent-compatibility",
+  "version": "0.1.0",
+  "description": "ตรวจความพร้อมของ repository สำหรับ AI agent: สกิล check-agent-compatibility กับ subagent 4 ตัว",
+  "author": {
+    "name": "Dollawatt Chidjai"
+  },
+  "repository": "https://github.com/bl1nk-bot/plugins",
+  "network": {
+    "hosts": [
+      "registry.npmjs.org"
+    ]
+  },
+  "license": "MIT"
+}

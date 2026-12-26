@@ -12,3 +12,6 @@
 *.log
 tmp/
 temp/
+
+# skill-meter marks quote the person; keep them local.
+.claude/skill-marks/
