@@ -134,19 +134,29 @@ async function report($: EngineInterface, options: PluginOptions, project: strin
   const given = isMiss ? options.ld_dataset_id : ''
   const listed = given ? undefined : (JSON.parse(await mcp($, 'LaunchDarkly', 'get-datasets', { projectKey: project })) as { datasets: { id: string; name: string }[] })
   const datasetId = given || listed?.datasets.find(d => d.name === name)?.id
-  // The promotion is a job: the call returning is not the row being there.
-  const promote = async () => {
-    const { jobId } = JSON.parse(await call('create-trace-promotion', { datasetId, timestamp: sent.at })) as { jobId?: string }
-    for (let tries = 0; jobId && tries < 30; tries++) {
-      const { status } = JSON.parse(await mcp($, 'LaunchDarkly', 'get-trace-promotions', { ...env, datasetId, jobId })) as { status?: string }
-      if (status === 'failed') throw new Error('promotion failed')
-      if (status !== 'queued' && status !== 'processing') return
+  // The promotion is a job: poll that same job, a failed read included. Only a failed job is worth a new one.
+  let state: string | undefined
+  const settle = async (jobId: string) => {
+    for (let tries = 0; tries < 30; tries++) {
+      try {
+        const { status } = JSON.parse(await mcp($, 'LaunchDarkly', 'get-trace-promotions', { ...env, datasetId, jobId })) as { status?: string }
+        if (status !== 'queued' && status !== 'processing') return status
+      } catch {
+        // Ask again: the job runs on whether or not this read got through.
+      }
       await $.clock.sleep(2_000)
     }
+    return 'pending'
   }
-  if (!datasetId) await mcp($, 'LaunchDarkly', 'create-dataset', { projectKey: project, key: name.replaceAll(' ', '-'), name, filename: 'rows.jsonl', format: 'jsonl', rows: [{ input: turn.request, metadata: { skill, used: turn.used, answer: turn.answer, jev: turn.jev } }] })
+  const promote = async () => {
+    const { jobId } = JSON.parse(await call('create-trace-promotion', { datasetId, timestamp: sent.at })) as { jobId?: string }
+    state = jobId ? await settle(jobId) : undefined
+    if (state === 'failed') throw new Error('promotion failed')
+  }
+  if (!datasetId) await mcp($, 'LaunchDarkly', 'create-dataset', { projectKey: project, key: name.replaceAll(' ', '-'), name, filename: 'rows.jsonl', format: 'jsonl', rows: [{ input: turn.request, metadata: { skill, used: turn.used, answer: turn.answer, jev: turn.jev, traceId: sent.traceId, spanId: sent.spanId } }] })
   else if (isMiss) await promote()
   else await indexed(promote)
+  if (state === 'pending') throw new Error('promotion still pending')
 }
 
 // Worth is the person's call: a button press or /skill-mark, never a model's.

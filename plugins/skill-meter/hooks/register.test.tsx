@@ -316,3 +316,65 @@ test('a promotion job that fails is reported, not counted as sent', { options: {
   expect(calls.join()).toContain('get-trace-promotions')
   expect(status).toContain('did not take the judgement')
 })
+
+// One evaluated turn with LaunchDarkly mocked. `status` answers each job poll; `datasets` is what the account has.
+async function sendJudgement($: any, on: any, status: () => string, datasets = [{ id: 'j1', name: 'skill-meter jev judgements' }]) {
+  const seen = { calls: [] as string[], status: '' }
+  on('session.repo', () => ({ value: { root: '/r' } }))
+  on('session.id', () => ({ value: 's' }))
+  on('env.get', () => ({ value: '/h' }))
+  on('clock.now', () => ({ value: 0 }))
+  on('clock.sleep', () => ({ value: undefined }))
+  on('fs.list', () => ({ value: [] }))
+  on('fs.exists', () => ({ value: false }))
+  on('fs.write', () => ({ value: undefined }))
+  on('process.run', () => ({ value: { exitCode: 0, stdout: '{}', stderr: '' } }))
+  on('ui.status', (_: unknown, e: unknown) => ((seen.status += JSON.stringify(e)), { value: undefined }))
+  on('mcp.connect', (_: unknown, e: { server: string }) => ({ value: { isConnected: true, server: e.server } }))
+  on('mcp.call', (_: unknown, e: unknown) => {
+    const call = JSON.stringify(e)
+    seen.calls.push(call)
+    const state = call.includes('"get-trace-promotions"') ? status() : undefined
+    if (state === 'error') return { value: { isError: true, content: [] } }
+    const text = JSON.stringify({ answers: { q: { choice: 'fit', confidence: 0.9 } }, clientSideId: 'c', traceId: 'trace-1', spanId: 'span-1', at: '2026-01-01T00:00:00Z', jobId: 'k1', status: state, datasets })
+    return { value: { content: [{ type: 'text', text }] } }
+  })
+  on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
+  on('tool.call', () => ({ result: {} }))
+  on('agent.spawn', () => ({ model: 'm', agentId: 'a' }))
+  on('turn.complete', () => ({ text: '' }))
+
+  await $.prompt.submit({ text: 'บวกเลขให้หน่อย', origin: { kind: 'composer' } } as never)
+  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', answer: 'done' })
+  await $.prompt.submit({ text: 'ต่อ', origin: { kind: 'composer' } } as never)
+  await $.tool.call({ tool: 'Agent', subagent_type: 'skill-meter:skill-evaluator', prompt: 'previous turn' } as never)
+  await $.agent.spawn({ subagentType: 'skill-meter:skill-evaluator', prompt: 'p', description: 'd' } as never)
+  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 'u', reason: 'answer', answer: 'พอดีงาน', agentId: 'a' } as never)
+  await new Promise<void>(done => (globalThis as unknown as { setTimeout: (f: () => void, ms: number) => void }).setTimeout(done, 200))
+  const count = (tool: string) => seen.calls.filter(c => c.includes(`"${tool}"`)).length
+  return { ...seen, count }
+}
+
+const WITH_PROJECT = { options: { ld_project: 'default' } }
+
+test('a job still pending after every poll is reported, and no second job is made', WITH_PROJECT, async ($, on) => {
+  const seen = await sendJudgement($, on, () => 'processing')
+  expect(seen.count('create-trace-promotion')).toBe(1)
+  expect(seen.status).toContain('did not take the judgement')
+})
+
+test('a failed status read asks the same job again', WITH_PROJECT, async ($, on) => {
+  let polls = 0
+  const seen = await sendJudgement($, on, () => (polls++ === 0 ? 'error' : 'completed'))
+  expect(seen.count('create-trace-promotion')).toBe(1)
+  expect(seen.count('get-trace-promotions')).toBe(2)
+  expect(seen.status).toBe('')
+})
+
+test('the row that creates the dataset keeps its trace', WITH_PROJECT, async ($, on) => {
+  const seen = await sendJudgement($, on, () => 'completed', [])
+  const made = seen.calls.find(c => c.includes('"create-dataset"')) ?? ''
+  expect(made).toContain('trace-1')
+  expect(made).toContain('span-1')
+})
