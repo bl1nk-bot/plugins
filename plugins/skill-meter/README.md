@@ -33,7 +33,7 @@ claude plugin install skill-meter@bl1nk-plugins
 2. ตั้ง `ld_project` ด้วย `/plugin configure` (หรือตัวแปร `LD_PROJECT`)
 3. `ld_environment` ค่าเริ่มคือ `test` ส่วน `ld_dataset_id` เว้นว่างได้
 
-เมื่อตั้ง `ld_project` แล้ว ปลั๊กอิน**สร้างของในบัญชีของคุณเอง**ถ้ายังไม่มี คือ config `skill-meter-main`, `skill-meter-evaluator`, graph `skill-meter` (ตอนเปิดเซสชัน) และ dataset `skill-meter misses` (ตอนกด ✗ ครั้งแรก)
+เมื่อตั้ง `ld_project` แล้ว ปลั๊กอิน**สร้างของในบัญชีของคุณเอง**ถ้ายังไม่มี คือ config `skill-meter-main`, `skill-meter-evaluator`, graph `skill-meter` (ตอนเปิดเซสชัน) dataset `skill-meter misses` (ตอนกด ✗ ครั้งแรก) และ `skill-meter jev judgements` (ตอน jev ตัดสินครั้งแรก)
 
 ## ใช้งาน
 
@@ -51,7 +51,7 @@ claude plugin install skill-meter@bl1nk-plugins
 | --- | --- | --- |
 | ผู้ให้บริการ jev | คำสั่งของคุณ, tool ที่ใช้, คำตอบ | หลังเทิร์นที่มีการใช้ tool |
 | `.claude/skill-marks/<session>.jsonl` ใน repo ที่ทำงาน | เวลา, สกิล, ใครมาร์ก, โน้ต | เมื่อมาร์ก |
-| LaunchDarkly (trace, ป้าย `incorrect`, dataset) | คำสั่งที่คุณพิมพ์, คำตอบ, tool, ผล jev | กด ✗ และตั้ง `ld_project` |
+| LaunchDarkly (trace, ป้าย `incorrect`, dataset) | คำสั่งที่คุณพิมพ์, คำตอบ, tool, ผล jev | ตั้ง `ld_project` แล้ว jev ตัดสิน หรือคุณกด ✗ (ป้าย `incorrect` เฉพาะตอนกด ✗) |
 
 ## MCP tools
 

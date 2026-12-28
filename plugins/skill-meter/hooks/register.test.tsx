@@ -238,3 +238,42 @@ test('a fresh account gets the configs and the graph on session start', { option
   expect(made.join()).toContain('ask questions')
   expect(made.join()).not.toContain('name: x')
 })
+
+test('a jev judgement goes to the jev dataset with no label from the person', { options: { ld_project: 'default' } }, async ($, on) => {
+  const calls: string[] = []
+  on('session.repo', () => ({ value: { root: '/r' } }) as never)
+  on('session.id', () => ({ value: 's' }))
+  on('env.get', () => ({ value: '/h' }))
+  on('clock.now', () => ({ value: 0 }))
+  on('clock.sleep', () => ({ value: undefined }) as never)
+  on('fs.list', () => ({ value: [] }) as never)
+  on('fs.exists', () => ({ value: false }))
+  on('fs.write', () => ({ value: undefined }) as never)
+  on('process.run', () => ({ value: { exitCode: 0, stdout: '{}', stderr: '' } }) as never)
+  on('mcp.connect', (_, e) => ({ value: { isConnected: true, server: (e as unknown as { server: string }).server } }) as never)
+  on('mcp.call', (_, e) => {
+    const call = JSON.stringify(e)
+    calls.push(call)
+    const text = JSON.stringify({ answers: { q: { choice: 'overkill', confidence: 0.9 } }, clientSideId: 'c', traceId: 't', spanId: 'p', at: '2026-01-01T00:00:00Z', datasets: [{ id: 'j1', name: 'skill-meter jev judgements' }] })
+    return { value: { content: [{ type: 'text', text }] } } as never
+  })
+  on('prompt.submit', (_, e) => ({ text: e.text }) as never)
+  on('tool.call', () => ({ result: {} }) as never)
+  on('agent.spawn', () => ({ model: 'm', agentId: 'a' }) as never)
+  on('turn.complete', () => ({ text: '' }))
+
+  await $.prompt.submit({ text: 'บวกเลขให้หน่อย', origin: { kind: 'composer' } } as never)
+  await $.tool.call({ tool: 'Bash', command: 'ls' })
+  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', answer: 'done' })
+  await $.prompt.submit({ text: 'ต่อ', origin: { kind: 'composer' } } as never)
+  await $.tool.call({ tool: 'Agent', subagent_type: 'skill-meter:skill-evaluator', prompt: 'previous turn' } as never)
+  await $.agent.spawn({ subagentType: 'skill-meter:skill-evaluator', prompt: 'p', description: 'd' } as never)
+  await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 'u', reason: 'answer', answer: 'เกินงาน', agentId: 'a' } as never)
+  await new Promise<void>(done => (globalThis as unknown as { setTimeout: (f: () => void, ms: number) => void }).setTimeout(done, 100))
+
+  const all = calls.join()
+  expect(all).toContain('send_turn')
+  expect(all).toContain('create-trace-promotion')
+  expect(all).toContain('j1')
+  expect(all).not.toContain('create-trace-annotation')
+})

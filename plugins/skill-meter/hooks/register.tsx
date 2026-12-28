@@ -81,6 +81,7 @@ async function listMarks($: EngineInterface) {
 
 const AGENT = filePath(new URL('../agents/skill-evaluator.md', (import.meta as unknown as { url: string }).url))
 const DATASET = 'skill-meter misses'
+const JEV_DATASET = 'skill-meter jev judgements'
 
 // One tool call on a server this plugin's manifest lists, as text.
 async function mcp($: EngineInterface, key: string, tool: string, args: Record<string, unknown>) {
@@ -108,8 +109,8 @@ async function setUpGraph($: EngineInterface, projectKey: string) {
   await ld('create-agent-graph', { key: 'skill-meter', name: 'skill-meter', rootConfigKey: 'skill-meter-main', edges: [{ key: 'main-to-evaluator', sourceConfig: 'skill-meter-main', targetConfig: 'skill-meter-evaluator' }] })
 }
 
-// A turn marked not worth goes to LaunchDarkly: trace now, label and dataset row once it is indexed.
-async function report($: EngineInterface, options: PluginOptions, project: string, turn: Turn, skill: string) {
+// A turn goes to LaunchDarkly: trace now, dataset row once it is indexed. Only a person's "not worth" is labelled.
+async function report($: EngineInterface, options: PluginOptions, project: string, turn: Turn, skill: string, isMiss = true) {
   // The login gives everything: the client-side ID the trace needs comes from the person's own account.
   const env = { projectKey: project, environmentKey: options.ld_environment || 'test' }
   const { clientSideId } = JSON.parse(await mcp($, 'LaunchDarkly', 'get-environment', env)) as { clientSideId: string }
@@ -117,20 +118,25 @@ async function report($: EngineInterface, options: PluginOptions, project: strin
   const where = { ...env, traceId: sent.traceId, spanId: sent.spanId }
   const call = (tool: string, args: Record<string, unknown>) => mcp($, 'LaunchDarkly', tool, { ...where, ...args })
   // Indexing takes minutes: keep trying for about eight.
-  for (let tries = 1; ; tries++) {
-    await $.clock.sleep(60_000)
-    try {
-      await call('create-trace-annotation', { spanTimestamp: sent.at, correctness: 'incorrect', explanation: `not worth: ${skill}`, confirm: true })
-      break
-    } catch (error) {
-      if (tries >= 8) throw error
+  const indexed = async (step: () => Promise<unknown>) => {
+    for (let tries = 1; ; tries++) {
+      await $.clock.sleep(60_000)
+      try {
+        return await step()
+      } catch (error) {
+        if (tries >= 8) throw error
+      }
     }
   }
-  // No dataset ID to look up by hand: find it by name, and the first miss creates it.
-  const listed = options.ld_dataset_id ? undefined : (JSON.parse(await mcp($, 'LaunchDarkly', 'get-datasets', { projectKey: project })) as { datasets: { id: string; name: string }[] })
-  const datasetId = options.ld_dataset_id || listed?.datasets.find(d => d.name === DATASET)?.id
-  if (datasetId) await call('create-trace-promotion', { datasetId, timestamp: sent.at })
-  else await mcp($, 'LaunchDarkly', 'create-dataset', { projectKey: project, key: 'skill-meter-misses', name: DATASET, filename: 'misses.jsonl', format: 'jsonl', rows: [{ input: turn.request, metadata: { skill, used: turn.used, answer: turn.answer } }] })
+  if (isMiss) await indexed(() => call('create-trace-annotation', { spanTimestamp: sent.at, correctness: 'incorrect', explanation: `not worth: ${skill}`, confirm: true }))
+  // No dataset ID to look up by hand: find it by name, and the first row creates it.
+  const name = isMiss ? DATASET : JEV_DATASET
+  const given = isMiss ? options.ld_dataset_id : ''
+  const listed = given ? undefined : (JSON.parse(await mcp($, 'LaunchDarkly', 'get-datasets', { projectKey: project })) as { datasets: { id: string; name: string }[] })
+  const datasetId = given || listed?.datasets.find(d => d.name === name)?.id
+  if (!datasetId) await mcp($, 'LaunchDarkly', 'create-dataset', { projectKey: project, key: name.replaceAll(' ', '-'), name, filename: 'rows.jsonl', format: 'jsonl', rows: [{ input: turn.request, metadata: { skill, used: turn.used, answer: turn.answer, jev: turn.jev } }] })
+  else if (isMiss) await call('create-trace-promotion', { datasetId, timestamp: sent.at })
+  else await indexed(() => call('create-trace-promotion', { datasetId, timestamp: sent.at }))
 }
 
 // Worth is the person's call: a button press or /skill-mark, never a model's.
@@ -288,6 +294,9 @@ export const register: Register = (on, options) => {
         if (judging) judging.jev += reason
         await fitting
         await readReason($, reason).catch(() => $.ui.status('skill-meter: the reason was not stored'))
+        // Every judgement is a row for jev's own dataset, when the person has named a project.
+        const project = String(options.ld_project || (await $.env.get('LD_PROJECT').catch(() => '')) || '')
+        if (project && judging?.jev) $.session.waitUntil(report($, options, project, judging, judging.used, false).catch(() => $.ui.status('skill-meter: LaunchDarkly did not take the judgement')))
         // Done: a later subagent's jev call is its own. Cleared after the awaits, so no new evaluation slips in between.
         judging = null
         asker = ''
