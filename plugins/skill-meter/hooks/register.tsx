@@ -109,6 +109,8 @@ async function setUpGraph($: EngineInterface, projectKey: string) {
   await ld('create-agent-graph', { key: 'skill-meter', name: 'skill-meter', rootConfigKey: 'skill-meter-main', edges: [{ key: 'main-to-evaluator', sourceConfig: 'skill-meter-main', targetConfig: 'skill-meter-evaluator' }] })
 }
 
+let creating: Promise<unknown> = Promise.resolve()
+
 // A turn goes to LaunchDarkly: trace now, dataset row once it is indexed. Only a person's "not worth" is labelled.
 async function report($: EngineInterface, options: PluginOptions, project: string, turn: Turn, skill: string, isMiss = true) {
   // The login gives everything: the client-side ID the trace needs comes from the person's own account.
@@ -132,8 +134,24 @@ async function report($: EngineInterface, options: PluginOptions, project: strin
   // No dataset ID to look up by hand: find it by name, and the first row creates it.
   const name = isMiss ? DATASET : JEV_DATASET
   const given = isMiss ? options.ld_dataset_id : ''
-  const listed = given ? undefined : (JSON.parse(await mcp($, 'LaunchDarkly', 'get-datasets', { projectKey: project })) as { datasets: { id: string; name: string }[] })
-  const datasetId = given || listed?.datasets.find(d => d.name === name)?.id
+  const find = async () => {
+    for (let page = 1; ; ) {
+      const got = JSON.parse(await mcp($, 'LaunchDarkly', 'get-datasets', { projectKey: project, page })) as { datasets: { id: string; name: string }[]; hasMore?: boolean; nextPage?: number }
+      const id = got.datasets.find(d => d.name === name)?.id
+      if (id || !got.hasMore) return id
+      page = got.nextPage ?? page + 1
+    }
+  }
+  const row = { input: turn.request, metadata: { skill, used: turn.used, answer: turn.answer, jev: turn.jev, traceId: sent.traceId, spanId: sent.spanId } }
+  // One at a time: two reports that both find nothing would both create, and the second one's row is lost.
+  // shortcut: one session only; two sessions creating at once still race, retry on a create conflict if that shows up.
+  const ready = creating.catch(() => {}).then(async () => {
+    const id = given || (await find())
+    if (!id) await mcp($, 'LaunchDarkly', 'create-dataset', { projectKey: project, key: name.replaceAll(' ', '-'), name, filename: 'rows.jsonl', format: 'jsonl', rows: [row] })
+    return id
+  })
+  creating = ready
+  const datasetId = await ready
   // The promotion is a job: poll that same job, a failed read included. Only a failed job is worth a new one.
   let state: string | undefined
   const settle = async (jobId: string) => {
@@ -153,8 +171,9 @@ async function report($: EngineInterface, options: PluginOptions, project: strin
     state = jobId ? await settle(jobId) : undefined
     if (state === 'failed') throw new Error('promotion failed')
   }
-  if (!datasetId) await mcp($, 'LaunchDarkly', 'create-dataset', { projectKey: project, key: name.replaceAll(' ', '-'), name, filename: 'rows.jsonl', format: 'jsonl', rows: [{ input: turn.request, metadata: { skill, used: turn.used, answer: turn.answer, jev: turn.jev, traceId: sent.traceId, spanId: sent.spanId } }] })
-  else if (isMiss) await promote()
+  // No dataset before this row: it went in with the create, so there is nothing to promote.
+  if (!datasetId) return
+  if (isMiss) await promote()
   else await indexed(promote)
   if (state === 'pending') throw new Error('promotion still pending')
 }
