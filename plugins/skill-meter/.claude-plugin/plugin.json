@@ -29,7 +29,7 @@
     "ld_project": {
       "type": "string",
       "title": "LaunchDarkly project",
-      "description": "Set it to use this LaunchDarkly project: the plugin creates its configs, graph and dataset there, and sends a turn you mark not worth, including what you typed. Empty: nothing is created or sent. Sign in to the LaunchDarkly MCP server; no key or ID is needed."
+      "description": "Set it to use this LaunchDarkly project: the plugin creates its configs, graph and dataset there, and sends each turn jev judges and each turn you mark not worth, including what you typed. Empty: nothing is created or sent. Sign in to the LaunchDarkly MCP server; no key or ID is needed."
     },
     "ld_environment": {
       "type": "string",
