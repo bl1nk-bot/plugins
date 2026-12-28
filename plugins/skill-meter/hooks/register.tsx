@@ -134,9 +134,19 @@ async function report($: EngineInterface, options: PluginOptions, project: strin
   const given = isMiss ? options.ld_dataset_id : ''
   const listed = given ? undefined : (JSON.parse(await mcp($, 'LaunchDarkly', 'get-datasets', { projectKey: project })) as { datasets: { id: string; name: string }[] })
   const datasetId = given || listed?.datasets.find(d => d.name === name)?.id
+  // The promotion is a job: the call returning is not the row being there.
+  const promote = async () => {
+    const { jobId } = JSON.parse(await call('create-trace-promotion', { datasetId, timestamp: sent.at })) as { jobId?: string }
+    for (let tries = 0; jobId && tries < 30; tries++) {
+      const { status } = JSON.parse(await mcp($, 'LaunchDarkly', 'get-trace-promotions', { ...env, datasetId, jobId })) as { status?: string }
+      if (status === 'failed') throw new Error('promotion failed')
+      if (status !== 'queued' && status !== 'processing') return
+      await $.clock.sleep(2_000)
+    }
+  }
   if (!datasetId) await mcp($, 'LaunchDarkly', 'create-dataset', { projectKey: project, key: name.replaceAll(' ', '-'), name, filename: 'rows.jsonl', format: 'jsonl', rows: [{ input: turn.request, metadata: { skill, used: turn.used, answer: turn.answer, jev: turn.jev } }] })
-  else if (isMiss) await call('create-trace-promotion', { datasetId, timestamp: sent.at })
-  else await indexed(() => call('create-trace-promotion', { datasetId, timestamp: sent.at }))
+  else if (isMiss) await promote()
+  else await indexed(promote)
 }
 
 // Worth is the person's call: a button press or /skill-mark, never a model's.
@@ -165,7 +175,9 @@ async function askFit($: EngineInterface, turn: Turn) {
   const to = await $.mcp.connect('jev')
   if (!to.isConnected) throw new Error('jev is not connected')
   const args = { state: stateOf(turn), instructions: FIT.instructions, criteria: JSON.stringify(FIT.criteria) }
-  await readJev($, args, { result: (await $.mcp.call(to.server, 'jev_choice', args)).content }, turn.used)
+  const answer = await readJev($, args, { result: (await $.mcp.call(to.server, 'jev_choice', args)).content }, turn.used)
+  // The band's atom is overwritten by the next evaluation: the upload reads the turn.
+  turn.jev += `fit: ${answer}\n`
 }
 
 async function readJev($: EngineInterface, args: Record<string, unknown>, result: unknown, used: string) {
@@ -180,6 +192,7 @@ async function readJev($: EngineInterface, args: Record<string, unknown>, result
     const now = old?.used === used ? old : { verdict: '', confidence: 0, used, more: [] }
     return isFit ? { ...now, verdict: value, confidence } : { ...now, more: [...now.more, `${String(args.instructions)} ${value}`] }
   })
+  return `${value} ${confidence}`
 }
 
 // jev answers without saying why. The evaluator that asked it says why in its reply.

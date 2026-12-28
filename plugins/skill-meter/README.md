@@ -33,7 +33,7 @@ claude plugin install skill-meter@bl1nk-plugins
 2. ตั้ง `ld_project` ด้วย `/plugin configure` (หรือตัวแปร `LD_PROJECT`)
 3. `ld_environment` ค่าเริ่มคือ `test` ส่วน `ld_dataset_id` เว้นว่างได้
 
-เมื่อตั้ง `ld_project` แล้ว ปลั๊กอิน**สร้างของในบัญชีของคุณเอง**ถ้ายังไม่มี คือ config `skill-meter-main`, `skill-meter-evaluator`, graph `skill-meter` (ตอนเปิดเซสชัน) dataset `skill-meter misses` (ตอนกด ✗ ครั้งแรก) และ `skill-meter jev judgements` (ตอน jev ตัดสินครั้งแรก)
+เมื่อตั้ง `ld_project` แล้ว ปลั๊กอิน**สร้างของในบัญชีของคุณเอง**ถ้ายังไม่มี คือ config `skill-meter-main`, `skill-meter-evaluator`, graph `skill-meter` (ตอนเปิดเซสชัน) dataset `skill-meter misses` (ตอนกด ✗ ครั้งแรก เมื่อไม่ได้กำหนด `ld_dataset_id`) และ `skill-meter jev judgements` (ตอน jev ตัดสินครั้งแรก)
 
 ## ใช้งาน
 
