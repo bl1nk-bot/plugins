@@ -378,3 +378,63 @@ test('the row that creates the dataset keeps its trace', WITH_PROJECT, async ($,
   expect(made).toContain('trace-1')
   expect(made).toContain('span-1')
 })
+
+const later50 = () => new Promise<void>(done => (globalThis as unknown as { setTimeout: (f: () => void, ms: number) => void }).setTimeout(done, 50))
+
+// Two judged turns back to back, against a dataset list the test controls.
+async function judgeTurns($: any, on: any, turns: number, list: (page: number, made: boolean) => object) {
+  const calls: string[] = []
+  let made = false
+  on('session.repo', () => ({ value: { root: '/r' } }))
+  on('session.id', () => ({ value: 's' }))
+  on('env.get', () => ({ value: '/h' }))
+  on('clock.now', () => ({ value: 0 }))
+  on('clock.sleep', () => ({ value: undefined }))
+  on('fs.list', () => ({ value: [] }))
+  on('fs.exists', () => ({ value: false }))
+  on('fs.write', () => ({ value: undefined }))
+  on('process.run', () => ({ value: { exitCode: 0, stdout: '{}', stderr: '' } }))
+  on('ui.status', () => ({ value: undefined }))
+  on('mcp.connect', (_: unknown, e: { server: string }) => ({ value: { isConnected: true, server: e.server } }))
+  on('mcp.call', async (_: unknown, e: unknown) => {
+    const call = JSON.stringify(e)
+    calls.push(call)
+    const isList = call.includes('"get-datasets"')
+    const page = isList ? Number(/"page":(\d+)/.exec(call)?.[1] ?? 1) : 1
+    const listed = isList ? list(page, made) : {}
+    if (isList) await later50()
+    if (call.includes('"create-dataset"')) made = true
+    const text = JSON.stringify({ answers: { q: { choice: 'fit', confidence: 0.9 } }, clientSideId: 'c', traceId: 't', spanId: 'p', at: '2026-01-01T00:00:00Z', jobId: 'k1', status: 'completed', ...listed })
+    return { value: { content: [{ type: 'text', text }] } }
+  })
+  on('prompt.submit', (_: unknown, e: { text: string }) => ({ text: e.text }))
+  on('tool.call', () => ({ result: {} }))
+  on('agent.spawn', () => ({ model: 'm', agentId: 'a' }))
+  on('turn.complete', () => ({ text: '' }))
+
+  for (let i = 0; i < turns; i++) {
+    await $.prompt.submit({ text: 'บวกเลขให้หน่อย', origin: { kind: 'composer' } } as never)
+    await $.tool.call({ tool: 'Bash', command: 'ls' })
+    await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 't', reason: 'answer', answer: 'done' })
+    await $.prompt.submit({ text: 'ต่อ', origin: { kind: 'composer' } } as never)
+    await $.tool.call({ tool: 'Agent', subagent_type: 'skill-meter:skill-evaluator', prompt: 'previous turn' } as never)
+    await $.agent.spawn({ subagentType: 'skill-meter:skill-evaluator', prompt: 'p', description: 'd' } as never)
+    await $.turn.complete({ durationMs: 1, isAborted: false, turnId: 'u', reason: 'answer', answer: 'พอดีงาน', agentId: 'a' } as never)
+  }
+  for (let i = 0; i < 10; i++) await later50()
+  return { count: (tool: string) => calls.filter(c => c.includes(`"${tool}"`)).length, calls }
+}
+
+const JEV = { id: 'j1', name: 'skill-meter jev judgements' }
+
+test('a dataset on the second page is found, not created again', WITH_PROJECT, async ($, on) => {
+  const seen = await judgeTurns($, on, 1, page => (page === 1 ? { datasets: [{ id: 'x', name: 'other' }], hasMore: true, nextPage: 2 } : { datasets: [JEV] }))
+  expect(seen.count('create-dataset')).toBe(0)
+  expect(seen.count('create-trace-promotion')).toBe(1)
+})
+
+test('two judgements arriving together create the dataset once', WITH_PROJECT, async ($, on) => {
+  const seen = await judgeTurns($, on, 2, (_, made) => ({ datasets: made ? [JEV] : [] }))
+  expect(seen.count('create-dataset')).toBe(1)
+  expect(seen.count('create-trace-promotion')).toBe(1)
+})
